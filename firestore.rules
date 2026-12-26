@@ -1,0 +1,404 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: default deny all unmatched paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Global Reusable Primitives ----
+    function isValidId(id) {
+      return id is string && id.size() >= 2 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrapAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'monoar884884@gmail.com';
+    }
+
+    function isActiveAdminDoc() {
+      return exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true;
+    }
+
+    function isAdmin() {
+      return isBootstrapAdmin() || (isVerifiedUser() && isActiveAdminDoc());
+    }
+
+    function isOptionalBoundedString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isSafeUrlOrAsset(val) {
+      return val is string && val.size() <= 500 && (
+        val.size() == 0 ||
+        val.matches('^https://.*') ||
+        val.matches('^/src/assets/.*') ||
+        val.matches('^/assets/.*')
+      );
+    }
+
+    function isSafeHttpsUrl(val) {
+      return val is string && val.size() <= 500 && (
+        val.size() == 0 ||
+        val.matches('^https://.*')
+      );
+    }
+
+    function isValidStringList(listVal, maxItems) {
+      return listVal is list && listVal.size() <= maxItems && (
+        listVal.size() == 0 || (listVal[0] is string && listVal[0].size() <= 100)
+      );
+    }
+
+    // ---- Validation Blueprint: Candidate ----
+    function isValidCandidateResumeFields(data) {
+      return (!('photoUrl' in data) || isSafeUrlOrAsset(data.photoUrl))
+        && (!('fullBodyPhotoUrl' in data) || isSafeUrlOrAsset(data.fullBodyPhotoUrl))
+        && isOptionalBoundedString(data, 'passportNo', 32)
+        && isOptionalBoundedString(data, 'passportExpiryDate', 32)
+        && isOptionalBoundedString(data, 'resumeDate', 32)
+        && isOptionalBoundedString(data, 'gender', 24)
+        && isOptionalBoundedString(data, 'noOfKids', 12)
+        && isOptionalBoundedString(data, 'weightKg', 20)
+        && isOptionalBoundedString(data, 'heightInch', 20)
+        && isOptionalBoundedString(data, 'mobileNo', 32)
+        && isOptionalBoundedString(data, 'arabicLevel', 24)
+        && isOptionalBoundedString(data, 'englishLevel', 24)
+        && isOptionalBoundedString(data, 'experienceHistory', 1500)
+        && (!('videoUrl' in data) || isSafeHttpsUrl(data.videoUrl))
+        && isOptionalBoundedString(data, 'videoDuration', 16)
+        && isOptionalBoundedString(data, 'videoTopic', 120)
+        && isOptionalBoundedString(data, 'videoTopicAr', 160)
+        && isOptionalBoundedString(data, 'videoTopicBn', 160)
+        && isOptionalBoundedString(data, 'videoNote', 400)
+        && isOptionalBoundedString(data, 'videoNoteAr', 500)
+        && isOptionalBoundedString(data, 'videoNoteBn', 500);
+    }
+
+    function isValidCandidateBnFields(data) {
+      return isOptionalBoundedString(data, 'experienceYearsBn', 60)
+        && isOptionalBoundedString(data, 'priorCountryBn', 100)
+        && isOptionalBoundedString(data, 'nationalityBn', 60)
+        && isOptionalBoundedString(data, 'maritalStatusBn', 40)
+        && isOptionalBoundedString(data, 'educationBn', 80)
+        && (!('skillsBn' in data) || isValidStringList(data.skillsBn, 10))
+        && isOptionalBoundedString(data, 'summaryBn', 700);
+    }
+
+    function isValidCandidateCore(data) {
+      return data.id is string && data.id.size() >= 2 && data.id.size() <= 64 && data.id.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.code is string && data.code.size() >= 3 && data.code.size() <= 32 && data.code.matches('^[A-Z0-9_\\-]+$')
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 100
+        && data.initials is string && data.initials.size() >= 1 && data.initials.size() <= 4
+        && data.country in ['QA', 'SA', 'KW', 'JO']
+        && data.role in ['Housemaid', 'Nanny & Babysitter', 'Cook & Housekeeper', 'Elderly Caregiver', 'General Domestic Worker']
+        && data.status in ['CV Sent', 'Ready to Travel', 'Visa Processing']
+        && data.experienceLevel in ['Experienced', 'Fresher']
+        && data.experienceYears is string && data.experienceYears.size() >= 1 && data.experienceYears.size() <= 40
+        && data.experienceYearsAr is string && data.experienceYearsAr.size() >= 1 && data.experienceYearsAr.size() <= 60
+        && data.priorCountry is string && data.priorCountry.size() >= 1 && data.priorCountry.size() <= 80
+        && data.priorCountryAr is string && data.priorCountryAr.size() >= 1 && data.priorCountryAr.size() <= 100
+        && data.religion in ['Muslim', 'Non-Muslim']
+        && data.age is int && data.age >= 18 && data.age <= 65
+        && data.nationality is string && data.nationality.size() >= 1 && data.nationality.size() <= 50
+        && data.nationalityAr is string && data.nationalityAr.size() >= 1 && data.nationalityAr.size() <= 60
+        && data.maritalStatus is string && data.maritalStatus.size() >= 1 && data.maritalStatus.size() <= 30
+        && data.maritalStatusAr is string && data.maritalStatusAr.size() >= 1 && data.maritalStatusAr.size() <= 40
+        && data.education is string && data.education.size() >= 1 && data.education.size() <= 60
+        && data.educationAr is string && data.educationAr.size() >= 1 && data.educationAr.size() <= 80
+        && isValidStringList(data.languages, 8)
+        && isValidStringList(data.skills, 10)
+        && isValidStringList(data.skillsAr, 10)
+        && data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 600
+        && data.summaryAr is string && data.summaryAr.size() >= 1 && data.summaryAr.size() <= 700
+        && data.gamcaStatus in ['Cleared', 'Scheduled']
+        && data.bmetStatus in ['Approved', 'In Queue']
+        && data.contractPeriod is string && data.contractPeriod.size() >= 1 && data.contractPeriod.size() <= 30
+        && data.salaryExpectation is string && data.salaryExpectation.size() >= 1 && data.salaryExpectation.size() <= 40
+        && data.passportValidUntil is string && data.passportValidUntil.size() >= 1 && data.passportValidUntil.size() <= 20
+        && data.published is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCandidate(data) {
+      return data.keys().hasAll([
+        'id', 'code', 'name', 'initials', 'country', 'role', 'status',
+        'experienceLevel', 'experienceYears', 'experienceYearsAr',
+        'priorCountry', 'priorCountryAr', 'religion', 'age',
+        'nationality', 'nationalityAr', 'maritalStatus', 'maritalStatusAr',
+        'education', 'educationAr', 'languages', 'skills', 'skillsAr',
+        'summary', 'summaryAr', 'gamcaStatus', 'bmetStatus',
+        'contractPeriod', 'salaryExpectation', 'passportValidUntil',
+        'published', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'id', 'code', 'name', 'initials', 'country', 'role', 'status',
+        'experienceLevel', 'experienceYears', 'experienceYearsAr', 'experienceYearsBn',
+        'priorCountry', 'priorCountryAr', 'priorCountryBn', 'religion', 'age',
+        'nationality', 'nationalityAr', 'nationalityBn', 'maritalStatus', 'maritalStatusAr', 'maritalStatusBn',
+        'education', 'educationAr', 'educationBn', 'languages', 'skills', 'skillsAr', 'skillsBn',
+        'summary', 'summaryAr', 'summaryBn', 'gamcaStatus', 'bmetStatus',
+        'contractPeriod', 'salaryExpectation', 'passportValidUntil',
+        'photoUrl', 'fullBodyPhotoUrl',
+        'passportNo', 'passportExpiryDate', 'resumeDate', 'gender',
+        'noOfKids', 'weightKg', 'heightInch', 'mobileNo',
+        'arabicLevel', 'englishLevel', 'experienceHistory',
+        'videoUrl', 'videoDuration', 'videoTopic', 'videoTopicAr', 'videoTopicBn',
+        'videoNote', 'videoNoteAr', 'videoNoteBn',
+        'published', 'createdAt', 'updatedAt'
+      ])
+      && isValidCandidateCore(data)
+      && isValidCandidateBnFields(data)
+      && isValidCandidateResumeFields(data);
+    }
+
+    // ---- Validation Blueprint: Inquiry (PII-isolated) ----
+    function isValidInquiry(data) {
+      return data.keys().hasAll(['type', 'status', 'name', 'phone', 'country', 'notes', 'createdAt', 'updatedAt'])
+      && data.keys().hasOnly([
+        'type', 'status', 'name', 'phone', 'email', 'country',
+        'role', 'cvCode', 'volume', 'experience',
+        'notes', 'adminNote', 'createdAt', 'updatedAt'
+      ])
+      && data.type in ['employer', 'b2b', 'candidate']
+      && data.status in ['new', 'contacted', 'closed']
+      && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+      && data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 32
+      && isOptionalBoundedString(data, 'email', 160)
+      && data.country in ['QA', 'SA', 'KW', 'JO', 'OTHER']
+      && isOptionalBoundedString(data, 'role', 60)
+      && isOptionalBoundedString(data, 'cvCode', 200)
+      && isOptionalBoundedString(data, 'volume', 40)
+      && isOptionalBoundedString(data, 'experience', 120)
+      && data.notes is string && data.notes.size() <= 1000
+      && isOptionalBoundedString(data, 'adminNote', 600)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    // ---- Validation Blueprint: AdminUser ----
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'active', 'createdAt', 'updatedAt'])
+      && data.keys().hasOnly(['uid', 'email', 'displayName', 'active', 'createdAt', 'updatedAt'])
+      && data.uid is string && data.uid.size() >= 4 && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+      && data.email is string && data.email.size() >= 5 && data.email.size() <= 160
+      && isOptionalBoundedString(data, 'displayName', 100)
+      && data.active is bool
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    // ---- Validation Blueprint: MetaFlag ----
+    function isValidMetaFlag(data) {
+      return data.keys().hasAll(['seeded', 'count', 'updatedAt'])
+      && data.keys().hasOnly(['seeded', 'count', 'updatedAt'])
+      && data.seeded is bool
+      && data.count is int && data.count >= 0 && data.count <= 500
+      && data.updatedAt is timestamp;
+    }
+
+    // ---- /candidates/{candidateId} ----
+    match /candidates/{candidateId} {
+      allow get: if isValidId(candidateId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+
+      allow create: if isVerifiedUser()
+        && isValidId(candidateId)
+        && isAdmin()
+        && incoming().id == candidateId
+        && incoming().code is string && incoming().code.size() >= 3 && incoming().code.size() <= 32
+        && incoming().name is string && incoming().name.size() >= 1 && incoming().name.size() <= 120
+        && incoming().country in ['QA', 'SA', 'KW', 'JO']
+        && incoming().published is bool
+        && incoming().age is int && incoming().age >= 18 && incoming().age <= 65
+        && (!('photoUrl' in incoming()) || isSafeUrlOrAsset(incoming().photoUrl))
+        && (!('fullBodyPhotoUrl' in incoming()) || isSafeUrlOrAsset(incoming().fullBodyPhotoUrl))
+        && (!('videoUrl' in incoming()) || isSafeHttpsUrl(incoming().videoUrl))
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(candidateId)
+        && isAdmin()
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().country in ['QA', 'SA', 'KW', 'JO']
+        && incoming().published is bool
+        && incoming().age is int && incoming().age >= 18 && incoming().age <= 65
+        && (!('photoUrl' in incoming()) || isSafeUrlOrAsset(incoming().photoUrl))
+        && (!('fullBodyPhotoUrl' in incoming()) || isSafeUrlOrAsset(incoming().fullBodyPhotoUrl))
+        && (!('videoUrl' in incoming()) || isSafeHttpsUrl(incoming().videoUrl))
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isVerifiedUser() && isValidId(candidateId) && isAdmin();
+    }
+
+    // ---- /inquiries/{inquiryId} (PII Isolated) ----
+    match /inquiries/{inquiryId} {
+      allow get: if isVerifiedUser() && isValidId(inquiryId) && isAdmin();
+      allow list: if isAdmin();
+
+      allow create: if isValidId(inquiryId)
+        && isValidInquiry(incoming())
+        && incoming().status == 'new'
+        && !('adminNote' in incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(inquiryId)
+        && isValidInquiry(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().type == existing().type
+        && incoming().name == existing().name
+        && incoming().phone == existing().phone
+        && incoming().country == existing().country
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNote', 'updatedAt'])
+        && isAdmin();
+
+      allow delete: if isVerifiedUser() && isValidId(inquiryId) && isAdmin();
+    }
+
+    // ---- /admins/{uid} ----
+    match /admins/{uid} {
+      allow get: if isVerifiedUser() && isValidId(uid) && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isVerifiedUser()
+        && isValidId(uid)
+        && isValidAdminUser(incoming())
+        && incoming().uid == uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isVerifiedUser()
+        && isValidId(uid)
+        && isValidAdminUser(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'displayName', 'active', 'updatedAt'])
+        && isAdmin();
+
+      allow delete: if isVerifiedUser() && isValidId(uid) && isAdmin();
+    }
+
+    // ---- Validation Blueprint: Deployment ----
+    function isValidTrackingCode(code) {
+      return code is string && code.size() >= 4 && code.size() <= 32 && code.matches('^[A-Z0-9_\\-]+$');
+    }
+
+    function isValidDeployment(data) {
+      return data.keys().hasAll([
+        'trackingCode', 'candidateCode', 'candidateName', 'country', 'role',
+        'currentStage', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'trackingCode', 'candidateCode', 'candidateName', 'country', 'role',
+        'currentStage', 'cvSelectedDate', 'medicalDate', 'visaDate',
+        'ticketDate', 'departureDate', 'flightNumber', 'departureAirport',
+        'arrivalAirport', 'employerLabel', 'noteEn', 'noteAr', 'noteBn',
+        'createdAt', 'updatedAt'
+      ])
+      && isValidTrackingCode(data.trackingCode)
+      && data.candidateCode is string && data.candidateCode.size() >= 3 && data.candidateCode.size() <= 32 && data.candidateCode.matches('^[A-Z0-9_\\-]+$')
+      && data.candidateName is string && data.candidateName.size() >= 2 && data.candidateName.size() <= 100
+      && data.country in ['QA', 'SA', 'KW', 'JO']
+      && data.role in ['Housemaid', 'Nanny & Babysitter', 'Cook & Housekeeper', 'Elderly Caregiver', 'General Domestic Worker']
+      && data.currentStage in ['cv_selected', 'medical_cleared', 'visa_processing', 'ticket_confirmed', 'departed']
+      && isOptionalBoundedString(data, 'cvSelectedDate', 24)
+      && isOptionalBoundedString(data, 'medicalDate', 24)
+      && isOptionalBoundedString(data, 'visaDate', 24)
+      && isOptionalBoundedString(data, 'ticketDate', 24)
+      && isOptionalBoundedString(data, 'departureDate', 24)
+      && isOptionalBoundedString(data, 'flightNumber', 32)
+      && isOptionalBoundedString(data, 'departureAirport', 60)
+      && isOptionalBoundedString(data, 'arrivalAirport', 60)
+      && isOptionalBoundedString(data, 'employerLabel', 80)
+      && isOptionalBoundedString(data, 'noteEn', 400)
+      && isOptionalBoundedString(data, 'noteAr', 500)
+      && isOptionalBoundedString(data, 'noteBn', 500)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    // ---- /deployments/{trackingCode} ----
+    match /deployments/{trackingCode} {
+      // Exact reference code lookup only; listing all deployment records is strictly admin-only.
+      allow get: if isValidTrackingCode(trackingCode);
+      allow list: if isAdmin();
+
+      allow create: if isVerifiedUser()
+        && isValidTrackingCode(trackingCode)
+        && isValidDeployment(incoming())
+        && incoming().trackingCode == trackingCode
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isVerifiedUser()
+        && isValidTrackingCode(trackingCode)
+        && isValidDeployment(incoming())
+        && incoming().trackingCode == existing().trackingCode
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'candidateCode', 'candidateName', 'country', 'role', 'currentStage',
+          'cvSelectedDate', 'medicalDate', 'visaDate', 'ticketDate', 'departureDate',
+          'flightNumber', 'departureAirport', 'arrivalAirport', 'employerLabel',
+          'noteEn', 'noteAr', 'noteBn', 'updatedAt'
+        ])
+        && isAdmin();
+
+      allow delete: if isVerifiedUser() && isValidTrackingCode(trackingCode) && isAdmin();
+    }
+
+    // ---- /meta/{docId} ----
+    match /meta/{docId} {
+      allow get: if isVerifiedUser() && isValidId(docId) && isAdmin();
+      allow list: if false;
+      allow create, update: if isVerifiedUser()
+        && isValidId(docId)
+        && isValidMetaFlag(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow delete: if false;
+    }
+
+    // ---- /candidateMedia/{mediaId} (Persistent Candidate Portrait & Full-Body Images) ----
+    match /candidateMedia/{mediaId} {
+      allow get: if isValidId(mediaId);
+      allow list: if false;
+      allow create, update: if isVerifiedUser()
+        && isValidId(mediaId)
+        && isAdmin()
+        && incoming().keys().hasAll(['mimeType', 'dataBase64', 'folder', 'updatedAt'])
+        && incoming().keys().hasOnly(['mimeType', 'dataBase64', 'folder', 'updatedAt'])
+        && incoming().mimeType in ['image/jpeg', 'image/png', 'image/webp']
+        && incoming().folder in ['photos', 'fullbody']
+        && incoming().dataBase64 is string
+        && incoming().dataBase64.size() > 100
+        && incoming().dataBase64.size() <= 450000
+        && incoming().updatedAt == request.time;
+      allow delete: if isVerifiedUser() && isValidId(mediaId) && isAdmin();
+    }
+  }
+}

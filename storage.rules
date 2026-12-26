@@ -1,0 +1,42 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrapAdmin() {
+      return isSignedIn() && request.auth.token.email == 'monoar884884@gmail.com';
+    }
+
+    function isImage() {
+      return request.resource.contentType in ['image/jpeg', 'image/png', 'image/webp']
+        && request.resource.size <= 10 * 1024 * 1024;
+    }
+
+    function isVideo() {
+      return request.resource.contentType in ['video/mp4', 'video/webm', 'video/quicktime']
+        && request.resource.size <= 50 * 1024 * 1024;
+    }
+
+    match /candidates/photos/{fileName} {
+      allow read: if true;
+      allow write: if isBootstrapAdmin() && isImage();
+    }
+
+    match /candidates/fullbody/{fileName} {
+      allow read: if true;
+      allow write: if isBootstrapAdmin() && isImage();
+    }
+
+    match /candidates/videos/{fileName} {
+      allow read: if true;
+      allow write: if isBootstrapAdmin() && isVideo();
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
