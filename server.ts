@@ -14,7 +14,7 @@ import {
 
 const PORT = Number(process.env.PORT || 3000);
 const HOST = '0.0.0.0';
-const BOOTSTRAP_ADMIN_EMAIL = 'tanvir884@gmail.com';
+const BOOTSTRAP_ADMIN_EMAIL = 'monoar884884@gmail.com';
 const MAX_QUEUE_EVENTS = 250;
 const ALLOWED_DEFAULT_HOSTS = new Set(['acc.tastabit.com', 'staging.tastabit.com']);
 
