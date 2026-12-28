@@ -16,6 +16,7 @@ interface NavOverlayProps {
   onSelectCountry: (code: CountryCode) => void;
   onChangeLang: (lang: LangCode) => void;
   onNavigateHome: (sectionId?: string) => void;
+  onNavigatePage: (view: 'services' | 'about' | 'contact', sectionId?: string) => void;
   onNavigateCvs: (tab?: 'cv' | 'video') => void;
   onNavigateTrack: () => void;
   onNavigateAdmin: () => void;
@@ -30,6 +31,7 @@ export function NavOverlay({
   onSelectCountry,
   onChangeLang,
   onNavigateHome,
+  onNavigatePage,
   onNavigateCvs,
   onNavigateTrack,
   onNavigateAdmin,
@@ -59,22 +61,17 @@ export function NavOverlay({
     { label: t.navCvs, onClick: () => onNavigateCvs('cv') },
     { label: t.tabVideoSession, onClick: () => onNavigateCvs('video') },
     { label: t.navTrack, onClick: () => onNavigateTrack() },
-    { label: t.navCompliance, onClick: () => onNavigateHome('trust-guarantee') },
-    {
-      label: isAr ? 'نهجنا' : lang === 'bn' ? 'আমাদের পদ্ধতি' : 'Our Approach',
-      onClick: () => onNavigateHome('approach'),
-    },
-    { label: t.navServices, onClick: () => onNavigateHome('services') },
-    { label: t.navProcess, onClick: () => onNavigateHome('process') },
-    { label: t.navAbout, onClick: () => onNavigateHome('about') },
-    { label: t.navFaq, onClick: () => onNavigateHome('faq') },
-    { label: t.navLocations, onClick: () => onNavigateHome('offices') },
-    { label: t.navContact, onClick: () => onNavigateHome('request-worker') },
+    { label: t.navServices, onClick: () => onNavigatePage('services') },
+    { label: t.navProcess, onClick: () => onNavigatePage('services', 'process') },
+    { label: t.navAbout, onClick: () => onNavigatePage('about') },
+    { label: t.navLocations, onClick: () => onNavigatePage('about', 'offices') },
+    { label: t.navContact, onClick: () => onNavigatePage('contact') },
+    { label: t.navFaq, onClick: () => onNavigatePage('contact', 'faq') },
   ];
 
   return (
     <div
-      className="animate-backdrop-in fixed inset-0 z-50 flex flex-col justify-between overflow-y-auto bg-gradient-to-br from-[#040c1e] via-navy-950 to-[#0d224c] px-6 py-6 text-white sm:px-10 sm:py-8"
+      className="animate-backdrop-in fixed inset-0 z-50 flex flex-col justify-between overflow-y-auto bg-gradient-to-br from-[#041126] via-navy-950 to-[#073d34] px-6 py-6 text-white sm:px-10 sm:py-8"
       role="dialog"
       aria-modal="true"
       aria-label="Site Navigation"

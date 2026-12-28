@@ -1,20 +1,26 @@
 @import "tailwindcss";
 
 @theme {
-  --color-navy-950: #050f24;
-  --color-navy-900: #0b1f44;
-  --color-navy-800: #132d5e;
-  --color-navy-700: #1d4080;
-  --color-champagne-300: #ecdba8;
-  --color-champagne-400: #d8bb74;
-  --color-champagne-500: #c19a49;
-  --color-champagne-600: #947129;
-  --color-ivory: #f7f8fb;
-  --color-cream: #eef2f7;
-  --color-sand: #e3e8f1;
-  --color-ink: #0f192b;
-  --color-muted: #506076;
-  --color-hairline: #d9e0ec;
+  --color-navy-950: #05152e;
+  --color-navy-900: #0a2247;
+  --color-navy-800: #123368;
+  --color-navy-700: #1c4b91;
+  --color-champagne-300: #f8e8b0;
+  --color-champagne-400: #e5c158;
+  --color-champagne-500: #d4af37;
+  --color-champagne-600: #a37e18;
+  --color-emerald-50: #e8f6f3;
+  --color-emerald-100: #c8ebe4;
+  --color-emerald-500: #12947f;
+  --color-emerald-600: #0e7c6b;
+  --color-emerald-700: #0a5a4e;
+  --color-emerald-900: #063830;
+  --color-ivory: #faf8f2;
+  --color-cream: #f1ece0;
+  --color-sand: #e6dec8;
+  --color-ink: #0f1b2d;
+  --color-muted: #4b5d73;
+  --color-hairline: #dfd6c0;
 
   --font-display: "Cormorant Garamond", Georgia, serif;
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
@@ -73,32 +79,47 @@
   }
 
   ::selection {
-    background-color: rgba(193, 154, 73, 0.28);
+    background-color: rgba(212, 175, 55, 0.3);
     color: var(--color-navy-950);
   }
 }
 
-.dropcap-paragraph::first-letter {
-  font-family: var(--font-display);
-  float: left;
-  font-size: 4.1rem;
-  line-height: 0.82;
-  padding-right: 0.55rem;
-  padding-top: 0.15rem;
-  font-weight: 600;
-  color: var(--color-navy-900);
+/* Gulf Royal Luxury subtle gold geometric overlay for banners */
+.royal-banner {
+  position: relative;
+  overflow: hidden;
+  background-image:
+    radial-gradient(circle at 12% 20%, rgba(14, 124, 107, 0.38), transparent 46%),
+    radial-gradient(circle at 88% 12%, rgba(212, 175, 55, 0.24), transparent 40%),
+    linear-gradient(125deg, #041126 0%, #0a2247 48%, #073f36 100%);
 }
 
-html[lang="bn"] .dropcap-paragraph::first-letter {
-  font-family: var(--font-sans-bn);
-  font-size: 3.4rem;
+.royal-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.08;
+  background-image:
+    linear-gradient(30deg, #e5c158 1px, transparent 1px),
+    linear-gradient(150deg, #e5c158 1px, transparent 1px);
+  background-size: 36px 36px;
 }
 
-html[dir="rtl"] .dropcap-paragraph::first-letter {
-  font-family: var(--font-display-ar);
-  float: right;
-  padding-right: 0;
-  padding-left: 0.6rem;
+.desk-theme-QA {
+  background-image: linear-gradient(140deg, #6e1233 0%, #4d0c24 58%, #2e0615 100%);
+}
+
+.desk-theme-KW {
+  background-image: linear-gradient(140deg, #0e7c6b 0%, #09584c 58%, #05352e 100%);
+}
+
+.desk-theme-SA {
+  background-image: linear-gradient(140deg, #0e6b3a 0%, #094d29 58%, #052f19 100%);
+}
+
+.desk-theme-JO {
+  background-image: linear-gradient(140deg, #8e1b2e 0%, #661221 58%, #3e0913 100%);
 }
 
 .tabular-nums {

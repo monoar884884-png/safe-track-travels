@@ -104,7 +104,7 @@ const ASSET_DESK = '/src/assets/images/gcc_desk_arch_1797667303665.jpg';
 
 const COUNTRY_ORDER: CountryCode[] = ['QA', 'SA', 'KW', 'JO'];
 
-type PageView = 'home' | 'cvs' | 'track' | 'admin';
+type PageView = 'home' | 'cvs' | 'track' | 'services' | 'about' | 'contact' | 'admin';
 
 function getInitialCountry(): CountryCode {
   if (typeof window === 'undefined') return 'QA';
@@ -131,6 +131,9 @@ function getInitialView(): PageView {
   const v = new URLSearchParams(window.location.search).get('view');
   if (v === 'cvs') return 'cvs';
   if (v === 'track') return 'track';
+  if (v === 'services') return 'services';
+  if (v === 'about') return 'about';
+  if (v === 'contact') return 'contact';
   if (v === 'admin') return 'admin';
   return 'home';
 }
@@ -157,7 +160,7 @@ function getInitialShortlist(): string[] {
 }
 
 function ServiceIcon({ type }: { type: ServiceCardItem['key'] }) {
-  const cls = 'h-5 w-5 text-champagne-600';
+  const cls = 'h-5 w-5 text-emerald-700';
   switch (type) {
     case 'housemaid':
       return <Home className={cls} aria-hidden="true" />;
@@ -209,7 +212,6 @@ export default function App() {
   const t = UI_COPY[lang];
   const activeDesk = COUNTRIES[country];
   const activeDeskBn = COUNTRY_BN[country];
-  const countryCvCount = candidates.filter((cv) => cv.country === country).length;
 
   const refreshCandidates = useCallback(async () => {
     try {
@@ -276,7 +278,13 @@ export default function App() {
             ? 'السير الذاتية المتاحة — '
             : pageView === 'track'
               ? 'تتبع التأشيرة والسفر — '
-              : ''
+              : pageView === 'services'
+                ? 'الخدمات والإجراءات — '
+                : pageView === 'about'
+                  ? 'عن الشركة والمكاتب — '
+                  : pageView === 'contact'
+                    ? 'اتصل بنا — '
+                    : ''
         }${desk.nameAr}`
       : isBn
         ? `সেফ ট্র্যাক ট্রাভেলস | ${
@@ -284,16 +292,28 @@ export default function App() {
               ? 'উপলব্ধ সিভি — '
               : pageView === 'track'
                 ? 'ভিসা ও ডিপ্লয়মেন্ট ট্র্যাকার — '
-                : ''
+                : pageView === 'services'
+                  ? 'সার্ভিস ও প্রসেস — '
+                  : pageView === 'about'
+                    ? 'আমাদের সম্পর্কে — '
+                    : pageView === 'contact'
+                      ? 'যোগাযোগ ও প্রশ্নোত্তর — '
+                      : ''
           }${COUNTRY_BN[country].name}`
         : `Safe Track Travels | ${
             pageView === 'cvs'
               ? 'Available CVs — '
               : pageView === 'track'
                 ? 'Visa & Deployment Tracker — '
-                : pageView === 'admin'
-                  ? 'Staff Admin — '
-                  : ''
+                : pageView === 'services'
+                  ? 'Services & Process — '
+                  : pageView === 'about'
+                    ? 'About & Offices — '
+                    : pageView === 'contact'
+                      ? 'Contact & FAQ — '
+                      : pageView === 'admin'
+                        ? 'Staff Admin — '
+                        : ''
           }${desk.name} Desk`;
 
     const matchIdx = TESTIMONIALS.findIndex((item) => item.country === country);
@@ -324,14 +344,10 @@ export default function App() {
       try {
         const url = new URL(window.location.href);
         url.searchParams.set('country', nextCountry);
-        if (nextView === 'cvs') {
-          url.searchParams.set('view', 'cvs');
-        } else if (nextView === 'track') {
-          url.searchParams.set('view', 'track');
-        } else if (nextView === 'admin') {
-          url.searchParams.set('view', 'admin');
-        } else {
+        if (nextView === 'home') {
           url.searchParams.delete('view');
+        } else {
+          url.searchParams.set('view', nextView);
         }
         if (nextView === 'cvs' && cvCode) {
           url.searchParams.set('cv', cvCode);
@@ -413,7 +429,39 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const openPage = (view: 'services' | 'about' | 'contact', sectionId?: string) => {
+    const changed = pageView !== view;
+    setPendingCvCode('');
+    setSelectedCv(null);
+    setSelectedVideoCv(null);
+    setPageView(view);
+    syncUrlParams(view, country);
+
+    if (!sectionId) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    const delay = changed ? 80 : 0;
+    window.setTimeout(() => {
+      const el = document.getElementById(sectionId);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, delay);
+  };
+
   const goHomeAndScroll = (sectionId?: string) => {
+    if (sectionId === 'services' || sectionId === 'process') {
+      openPage('services', sectionId);
+      return;
+    }
+    if (sectionId === 'about' || sectionId === 'offices' || sectionId === 'approach') {
+      openPage('about', sectionId);
+      return;
+    }
+    if (sectionId === 'faq' || sectionId === 'request-worker') {
+      openPage('contact', sectionId);
+      return;
+    }
     const wasCvs = pageView !== 'home';
     setPendingCvCode('');
     setSelectedCv(null);
@@ -454,7 +502,7 @@ export default function App() {
     if (cvCode) setPrefillCvCode(cvCode);
     setSelectedCv(null);
     setSelectedVideoCv(null);
-    goHomeAndScroll('request-worker');
+    openPage('contact', 'request-worker');
   };
 
   const handleServiceCardClick = (service: ServiceCardItem) => {
@@ -470,10 +518,10 @@ export default function App() {
 
   return (
     <div id="top" className="min-h-screen bg-ivory text-ink">
-      {/* Top Bar (Strict 3-Zone Contract — Sovereign Midnight Navy & Antique Brass) */}
-      <header className="sticky top-0 z-40 border-b border-champagne-400/20 bg-gradient-to-r from-[#040d21]/95 via-navy-900/95 to-[#081736]/95 shadow-[0_10px_30px_-18px_rgba(3,10,26,0.85)] backdrop-blur-md">
+      {/* Top Bar (Gulf Royal Luxury — Deep Navy, Emerald & Royal Gold) */}
+      <header className="sticky top-0 z-40 border-b border-champagne-400/25 bg-gradient-to-r from-[#041126]/95 via-navy-900/95 to-[#063830]/95 shadow-[0_12px_34px_-18px_rgba(3,14,28,0.88)] backdrop-blur-md">
         <div
-          className="h-[2px] w-full bg-gradient-to-r from-transparent via-champagne-400/55 to-transparent"
+          className="h-[2.5px] w-full bg-gradient-to-r from-emerald-500/80 via-champagne-400 to-emerald-500/80"
           aria-hidden="true"
         />
         <div className="mx-auto flex h-[68px] max-w-6xl items-center justify-between gap-2 px-3.5 sm:gap-6 sm:px-8">
@@ -487,15 +535,15 @@ export default function App() {
             <BrandMark name={t.brandName} variant="dark" size="md" priority />
           </button>
 
-          {/* Zone 2: 5 concise single-line nav controls */}
-          <nav className="hidden items-center gap-7 md:flex" aria-label="Primary Navigation">
+          {/* Zone 2: Clean 6-page navigation */}
+          <nav className="hidden items-center gap-6 md:flex" aria-label="Primary Navigation">
             <button
               type="button"
               onClick={() => goHomeAndScroll()}
               className={`shrink-0 whitespace-nowrap text-sm font-medium transition-colors duration-150 ${
                 pageView === 'home'
-                  ? 'text-champagne-300 underline decoration-champagne-400 decoration-[1.5px] underline-offset-[10px]'
-                  : 'text-white/75 hover:text-white'
+                  ? 'text-champagne-300 underline decoration-champagne-400 decoration-[2px] underline-offset-[10px]'
+                  : 'text-white/80 hover:text-champagne-300'
               }`}
             >
               {t.navHome}
@@ -505,36 +553,55 @@ export default function App() {
               onClick={() => openAvailableCvs('cv')}
               className={`shrink-0 whitespace-nowrap text-sm font-medium transition-colors duration-150 ${
                 pageView === 'cvs'
-                  ? 'text-champagne-300 underline decoration-champagne-400 decoration-[1.5px] underline-offset-[10px]'
-                  : 'text-white/75 hover:text-white'
+                  ? 'text-champagne-300 underline decoration-champagne-400 decoration-[2px] underline-offset-[10px]'
+                  : 'text-white/80 hover:text-champagne-300'
               }`}
             >
               {t.navCvs}
             </button>
             <button
               type="button"
+              onClick={() => openPage('services')}
+              className={`shrink-0 whitespace-nowrap text-sm font-medium transition-colors duration-150 ${
+                pageView === 'services'
+                  ? 'text-champagne-300 underline decoration-champagne-400 decoration-[2px] underline-offset-[10px]'
+                  : 'text-white/80 hover:text-champagne-300'
+              }`}
+            >
+              {t.navServices}
+            </button>
+            <button
+              type="button"
+              onClick={() => openPage('about')}
+              className={`shrink-0 whitespace-nowrap text-sm font-medium transition-colors duration-150 ${
+                pageView === 'about'
+                  ? 'text-champagne-300 underline decoration-champagne-400 decoration-[2px] underline-offset-[10px]'
+                  : 'text-white/80 hover:text-champagne-300'
+              }`}
+            >
+              {t.navAbout}
+            </button>
+            <button
+              type="button"
               onClick={() => openTrackerPage()}
               className={`shrink-0 whitespace-nowrap text-sm font-medium transition-colors duration-150 ${
                 pageView === 'track'
-                  ? 'text-champagne-300 underline decoration-champagne-400 decoration-[1.5px] underline-offset-[10px]'
-                  : 'text-white/75 hover:text-white'
+                  ? 'text-champagne-300 underline decoration-champagne-400 decoration-[2px] underline-offset-[10px]'
+                  : 'text-white/80 hover:text-champagne-300'
               }`}
             >
               {t.navTrack}
             </button>
             <button
               type="button"
-              onClick={() => goHomeAndScroll('services')}
-              className="shrink-0 whitespace-nowrap text-sm font-medium text-white/75 transition-colors duration-150 hover:text-white"
+              onClick={() => openPage('contact')}
+              className={`shrink-0 whitespace-nowrap text-sm font-medium transition-colors duration-150 ${
+                pageView === 'contact'
+                  ? 'text-champagne-300 underline decoration-champagne-400 decoration-[2px] underline-offset-[10px]'
+                  : 'text-white/80 hover:text-champagne-300'
+              }`}
             >
-              {t.navServices}
-            </button>
-            <button
-              type="button"
-              onClick={() => goHomeAndScroll('offices')}
-              className="shrink-0 whitespace-nowrap text-sm font-medium text-white/75 transition-colors duration-150 hover:text-white"
-            >
-              {t.navLocations}
+              {t.navContact}
             </button>
           </nav>
 
@@ -633,8 +700,8 @@ export default function App() {
               onOpenDrawer={() => setBagOpen(true)}
             />
           </Suspense>
-        ) : (
-          /* HOME PAGE — ZERO CVS DISPLAYED HERE */
+        ) : pageView === 'home' ? (
+          /* HOME PAGE — CLEAN, COLORFUL, ZERO CVS DISPLAYED HERE */
           <>
             {/* Full-Bleed Architectural Hero */}
             <section className="relative overflow-hidden bg-navy-950 text-white">
@@ -648,11 +715,15 @@ export default function App() {
                 className="hero-ken-burns absolute inset-0 h-full w-full object-cover opacity-30"
               />
               <div
-                className="absolute inset-0 bg-gradient-to-br from-[#030a1a]/96 via-navy-950/90 to-[#0e2858]/82"
+                className="absolute inset-0 bg-gradient-to-br from-[#041126]/95 via-navy-950/88 to-[#07443B]/80"
                 aria-hidden="true"
               />
               <div
-                className="pointer-events-none absolute -top-24 right-0 h-[420px] w-[420px] rounded-full bg-champagne-500/10 blur-3xl"
+                className="pointer-events-none absolute -top-24 right-0 h-[440px] w-[440px] rounded-full bg-champagne-500/18 blur-3xl"
+                aria-hidden="true"
+              />
+              <div
+                className="pointer-events-none absolute -bottom-24 left-0 h-[360px] w-[360px] rounded-full bg-emerald-500/20 blur-3xl"
                 aria-hidden="true"
               />
               <HeroGlobeCanvas activeCountry={country} />
@@ -831,8 +902,8 @@ export default function App() {
                   return (
                     <Reveal key={item.title} delay={idx * 90}>
                       <div className={`flex items-start gap-3.5 ${idx > 0 ? 'sm:ps-8' : ''}`}>
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-hairline bg-ivory text-navy-900">
-                          <Icon className="h-5 w-5 text-champagne-600" aria-hidden="true" />
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-emerald-600/20 bg-gradient-to-br from-emerald-50 to-champagne-300/35 text-emerald-700 shadow-sm">
+                          <Icon className="h-5 w-5" aria-hidden="true" />
                         </div>
                         <div>
                           <h3 className="font-sans text-sm font-semibold text-navy-900">
@@ -847,53 +918,84 @@ export default function App() {
               </div>
             </section>
 
-            {/* Clean Portal Gateway Band (No CVs on Home Page) */}
+            {/* Colorful Country Live Desks Grid */}
             <section className="cv-section bg-ivory py-16 sm:py-20">
               <div className="mx-auto max-w-6xl px-5 sm:px-8">
-                <Reveal variant="scale">
-                  <div className="flex flex-col justify-between gap-8 rounded-2xl border border-hairline bg-white p-8 shadow-[0_12px_32px_-20px_rgba(11,31,68,0.14)] sm:p-10 lg:flex-row lg:items-center">
-                    <div className="max-w-2xl">
-                      <p className="flex items-center gap-2 text-xs font-medium text-muted tabular-nums">
-                        <FlagIcon code={country} />
-                        <span>
-                          {pickCountryName(country, lang)} · {countryCvCount}{' '}
-                          {t.cvVerifiedSuffix}
-                        </span>
+                <Reveal>
+                  <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-700">
+                        {isAr ? 'البوابات المباشرة لدول الخليج' : isBn ? 'লাইভ গালফ ডেস্ক' : 'Live GCC Desks'}
                       </p>
-                      <h2 className="mt-2.5 text-3xl font-semibold text-navy-900 sm:text-4xl">
+                      <h2 className="mt-2 text-3xl font-semibold text-navy-900 sm:text-4xl">
                         {t.homePortalHeading}
                       </h2>
-                      <p className="mt-3 text-[15px] leading-relaxed text-muted">
-                        {t.homePortalDesc}
-                      </p>
                     </div>
-
-                    <div className="flex shrink-0 flex-wrap items-center gap-3">
-                      <button
-                        type="button"
-                        onClick={() => openAvailableCvs('cv')}
-                        className="btn-sheen inline-flex min-h-[46px] items-center justify-center gap-2 rounded-lg bg-navy-900 px-6 text-sm font-semibold text-white shadow-sm transition-colors duration-150 hover:bg-navy-800 whitespace-nowrap"
-                      >
-                        <FileText className="h-4 w-4 text-champagne-300" aria-hidden="true" />
-                        {t.tabCvFormat}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => openAvailableCvs('video')}
-                        className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-lg border border-navy-900/20 bg-ivory px-6 text-sm font-semibold text-navy-900 transition-colors duration-150 hover:border-navy-900/40 hover:bg-cream whitespace-nowrap"
-                      >
-                        <Video className="h-4 w-4 text-champagne-600" aria-hidden="true" />
-                        {t.tabVideoSession}
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => openAvailableCvs('cv')}
+                      className="inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-lg border border-emerald-600/30 bg-emerald-50 px-4 text-sm font-semibold text-emerald-700 transition-colors hover:bg-emerald-600 hover:text-white whitespace-nowrap"
+                    >
+                      <span>{t.tabCvFormat}</span>
+                      <ArrowIcon className="h-4 w-4" aria-hidden="true" />
+                    </button>
                   </div>
                 </Reveal>
 
+                <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                  {COUNTRY_ORDER.map((code, idx) => {
+                    const count = candidates.filter((cv) => cv.country === code).length;
+                    const deskInfo = COUNTRIES[code];
+                    return (
+                      <Reveal key={code} delay={idx * 70}>
+                        <button
+                          type="button"
+                          onClick={() => openAvailableCvs('cv', 'ALL', code)}
+                          className={`luxury-card desk-theme-${code} group relative flex h-full w-full flex-col justify-between overflow-hidden rounded-2xl border border-champagne-400/25 p-6 text-start text-white shadow-[0_20px_44px_-22px_rgba(5,21,46,0.55)]`}
+                        >
+                          <div
+                            className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-champagne-400/15 blur-xl transition-transform duration-500 group-hover:scale-125"
+                            aria-hidden="true"
+                          />
+                          <div>
+                            <div className="flex items-center justify-between gap-3">
+                              <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-medium backdrop-blur-sm">
+                                <FlagIcon code={code} className="h-3.5 w-5" />
+                                <span>{pickCountryCity(code, lang)}</span>
+                              </span>
+                              <span className="font-serif-editorial text-2xl font-bold text-champagne-300 tabular-nums">
+                                {count}
+                              </span>
+                            </div>
+                            <h3 className="mt-5 font-serif-editorial text-2xl font-semibold text-white">
+                              {pickCountryName(code, lang)}
+                            </h3>
+                            <p className="mt-1 text-xs text-white/75">
+                              {isAr ? deskInfo.avgTimelineAr : isBn ? COUNTRY_BN[code].avgTimeline : deskInfo.avgTimeline}
+                            </p>
+                          </div>
+                          <div className="mt-6 flex items-center justify-between border-t border-white/15 pt-4 text-xs font-semibold text-champagne-300">
+                            <span className="tabular-nums">
+                              {count} {isAr ? 'سيرة متاحة' : isBn ? 'টি সিভি উপলব্ধ' : 'Live CVs'}
+                            </span>
+                            <ArrowIcon
+                              className={`h-4 w-4 transition-transform duration-200 ${
+                                isAr ? 'group-hover:-translate-x-1' : 'group-hover:translate-x-1'
+                              }`}
+                              aria-hidden="true"
+                            />
+                          </div>
+                        </button>
+                      </Reveal>
+                    );
+                  })}
+                </div>
+
                 {/* Live Visa & Deployment Self-Service Tracker Strip */}
                 <Reveal delay={110} variant="scale">
-                  <div className="relative mt-5 flex flex-col justify-between gap-5 overflow-hidden rounded-2xl bg-gradient-to-r from-navy-950 via-navy-900 to-navy-800 p-6 text-white shadow-[0_18px_40px_-20px_rgba(5,15,36,0.45)] sm:flex-row sm:items-center sm:p-8">
-                    <div className="flex items-start gap-4">
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-champagne-400/30 bg-white/8">
+                  <div className="royal-banner relative mt-8 flex flex-col justify-between gap-5 rounded-2xl border border-champagne-400/30 p-6 text-white shadow-[0_22px_48px_-22px_rgba(5,21,46,0.55)] sm:flex-row sm:items-center sm:p-8">
+                    <div className="relative z-10 flex items-start gap-4">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-champagne-400/40 bg-emerald-600/30 backdrop-blur-sm">
                         <SearchCheck className="h-5 w-5 text-champagne-300" aria-hidden="true" />
                       </div>
                       <div>
@@ -908,7 +1010,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => openTrackerPage()}
-                      className="btn-sheen inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-lg bg-champagne-500 px-5 text-sm font-semibold text-navy-950 shadow-sm transition-colors duration-150 hover:bg-champagne-400 whitespace-nowrap"
+                      className="btn-sheen relative z-10 inline-flex min-h-[46px] shrink-0 items-center justify-center gap-2 rounded-lg bg-gradient-to-b from-champagne-300 via-champagne-400 to-champagne-500 px-6 text-sm font-semibold text-navy-950 shadow-sm transition-opacity hover:opacity-95 whitespace-nowrap"
                     >
                       <span>{t.homeTrackBtn}</span>
                       <ArrowIcon className="h-4 w-4" aria-hidden="true" />
@@ -918,150 +1020,41 @@ export default function App() {
               </div>
             </section>
 
-            {/* Value Proposition Approach Grid */}
-            <section id="approach" className="cv-section bg-white py-20 sm:py-24">
+            {/* Featured Services Preview (Links to dedicated Services & Process page) */}
+            <section className="cv-section bg-white py-16 sm:py-20">
               <div className="mx-auto max-w-6xl px-5 sm:px-8">
                 <Reveal>
-                  <div className="max-w-2xl">
-                    <h2 className="text-3xl font-semibold text-navy-900 sm:text-4xl">
-                      {t.approachTitle}
-                    </h2>
-                    <p className="mt-3 text-[15px] leading-relaxed text-muted">
-                      {t.approachSubtitle}
-                    </p>
-                  </div>
-                </Reveal>
-
-                <div className="mt-12 grid grid-cols-1 gap-x-10 gap-y-10 border-t border-hairline pt-10 md:grid-cols-3">
-                  {APPROACH_ITEMS.map((item, idx) => (
-                    <Reveal key={item.number} delay={idx * 65}>
-                      <div className="flex h-full flex-col border-b border-hairline pb-8">
-                        <span className="font-serif-editorial text-3xl font-semibold text-champagne-600 tabular-nums">
-                          {item.number}
-                        </span>
-                        <h3 className="mt-2.5 text-2xl font-semibold text-navy-900">
-                          {isAr ? item.titleAr : isBn ? APPROACH_BN[item.number]?.title ?? item.title : item.title}
-                        </h3>
-                        <p className="mt-2.5 text-[15px] leading-relaxed text-muted">
-                          {isAr
-                            ? item.descriptionAr
-                            : isBn
-                              ? APPROACH_BN[item.number]?.description ?? item.description
-                              : item.description}
-                        </p>
-                      </div>
-                    </Reveal>
-                  ))}
-                </div>
-
-                <Reveal delay={160}>
-                  <div className="mt-10 flex justify-start">
+                  <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                    <div className="max-w-2xl">
+                      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-champagne-600">
+                        {isAr ? 'خدماتنا المميزة' : isBn ? 'প্রধান সেবাসমূহ' : 'Core Expertise'}
+                      </p>
+                      <h2 className="mt-2 text-3xl font-semibold text-navy-900 sm:text-4xl">
+                        {t.servicesTitle}
+                      </h2>
+                    </div>
                     <button
                       type="button"
-                      onClick={() => scrollToForm('employer')}
-                      className="btn-sheen inline-flex min-h-[46px] items-center justify-center rounded-lg bg-navy-900 px-6 text-sm font-semibold text-white shadow-sm transition-colors duration-150 hover:bg-navy-800 whitespace-nowrap"
+                      onClick={() => openPage('services')}
+                      className="inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-lg bg-navy-900 px-5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 whitespace-nowrap"
                     >
-                      {t.heroCtaSecondary}
+                      <span>
+                        {isAr ? 'كل الخدمات والإجراءات' : isBn ? 'সব সার্ভিস ও প্রসেস' : 'View Services & Process'}
+                      </span>
+                      <ArrowIcon className="h-4 w-4" aria-hidden="true" />
                     </button>
                   </div>
                 </Reveal>
-              </div>
-            </section>
 
-            {/* Two-Tone Editorial Split Section #1 */}
-            <section className="cv-section bg-cream">
-              <div className="mx-auto grid max-w-6xl grid-cols-1 items-stretch gap-10 px-5 py-20 sm:px-8 lg:grid-cols-12 lg:gap-14 lg:py-24">
-                <Reveal variant="scale" className="flex flex-col items-center justify-center lg:col-span-5">
-                  <div className="luxury-card w-full max-w-sm overflow-hidden rounded-t-[180px] border border-hairline bg-white shadow-[0_24px_54px_-24px_rgba(11,31,68,0.22)]">
-                    <div className="aspect-[3/4] w-full overflow-hidden bg-sand">
-                      <img
-                        src={ASSET_TRAINING}
-                        alt="Pristine domestic hospitality training suite in Dhaka"
-                        loading="lazy"
-                        decoding="async"
-                        referrerPolicy="no-referrer"
-                        className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.03]"
-                      />
-                    </div>
-                    <div className="p-6 text-center">
-                      <BrandMark name={t.brandName} variant="crest" className="mb-3.5" />
-                      <h3 className="text-xl font-semibold text-navy-900">{t.split1Title}</h3>
-                      <p className="mt-2 text-xs leading-relaxed text-muted">{t.split1CardDesc}</p>
-                    </div>
-                  </div>
-                </Reveal>
-
-                <div className="flex flex-col justify-center lg:col-span-7">
-                  <h2 className="text-3xl font-semibold leading-tight text-navy-900 sm:text-4xl">
-                    {t.split1Heading}
-                  </h2>
-                  <p className="mt-5 text-[15px] leading-relaxed text-ink/85">{t.split1Body1}</p>
-                  <p className="mt-4 text-[15px] leading-relaxed text-ink/85">{t.split1Body2}</p>
-                  <h3 className="mt-7 text-2xl font-semibold text-navy-900">
-                    {t.split1Subheading}
-                  </h3>
-                  <p className="mt-2.5 text-[15px] leading-relaxed text-ink/85">{t.split1Body3}</p>
-                  <div className="mt-8">
-                    <a
-                      href="#about"
-                      className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-navy-900 px-6 text-sm font-semibold text-white transition-colors hover:bg-navy-800 whitespace-nowrap"
-                    >
-                      {t.btnMoreAbout}
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            {/* Curated Staffing Directory & Category Service Cards */}
-            <section id="services" className="cv-section bg-white py-20 sm:py-24">
-              <div className="mx-auto max-w-6xl px-5 sm:px-8">
-                <Reveal>
-                  <div className="max-w-2xl">
-                    <h2 className="text-3xl font-semibold text-navy-900 sm:text-4xl">
-                      {t.servicesTitle}
-                    </h2>
-                    <p className="mt-3 text-[15px] leading-relaxed text-muted">
-                      {t.servicesSubtitle}
-                    </p>
-                  </div>
-                </Reveal>
-
-                <div className="mt-12 grid grid-cols-1 gap-8 border-y border-hairline py-10 md:grid-cols-3">
-                  {DIRECTORY_COLUMNS.map((col, idx) => (
-                    <Reveal key={col.title} delay={idx * 80}>
-                      <div>
-                        <h3 className="text-xl font-semibold text-navy-900">
-                          {isAr ? col.titleAr : isBn ? DIRECTORY_BN[idx]?.title ?? col.title : col.title}
-                        </h3>
-                        <ul className="mt-4 space-y-2.5 text-sm text-muted">
-                          {col.items.map((item, itemIdx) => (
-                            <li key={item.en} className="flex items-center gap-2.5">
-                              <Check className="h-3.5 w-3.5 shrink-0 text-champagne-600" aria-hidden="true" />
-                              <span>
-                                {isAr
-                                  ? item.ar
-                                  : isBn
-                                    ? DIRECTORY_BN[idx]?.items[itemIdx] ?? item.en
-                                    : item.en}
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    </Reveal>
-                  ))}
-                </div>
-
-                <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                  {SERVICE_CARDS.map((card, idx) => (
-                    <Reveal key={card.key} delay={idx * 65}>
+                <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-3">
+                  {SERVICE_CARDS.slice(0, 3).map((card, idx) => (
+                    <Reveal key={card.key} delay={idx * 70}>
                       <button
                         type="button"
                         onClick={() => handleServiceCardClick(card)}
-                        className="luxury-card group flex h-full w-full flex-col items-start rounded-xl border border-hairline bg-ivory p-6 text-start hover:border-navy-900/35 hover:bg-white hover:shadow-[0_18px_36px_-18px_rgba(11,31,68,0.22)]"
+                        className="luxury-card group flex h-full w-full flex-col items-start rounded-2xl border border-hairline bg-gradient-to-b from-ivory to-white p-6 text-start transition-all hover:border-emerald-600/45 hover:shadow-[0_20px_40px_-20px_rgba(14,124,107,0.28)]"
                       >
-                        <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-hairline bg-white transition-transform duration-300 group-hover:scale-105">
+                        <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-emerald-600/20 bg-emerald-50 transition-transform duration-300 group-hover:scale-105">
                           <ServiceIcon type={card.key} />
                         </div>
                         <h3 className="mt-4 text-2xl font-semibold text-navy-900">
@@ -1074,234 +1067,9 @@ export default function App() {
                               ? SERVICE_CARDS_BN[card.key]?.description ?? card.description
                               : card.description}
                         </p>
-                        <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-navy-900 transition-colors group-hover:text-champagne-600">
-                          <span>
-                            {card.roleFilter
-                              ? isAr
-                                ? 'تصفية السير الذاتية'
-                                : isBn
-                                  ? 'সিভি ফিল্টার করুন'
-                                  : 'Browse Matching CVs'
-                              : isAr
-                                ? 'استفسار الشركاء'
-                                : isBn
-                                  ? 'পার্টনার ও টিকেটিং'
-                                  : 'Partner & Ticketing Inquiry'}
-                          </span>
-                          <ArrowIcon
-                            className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                              isAr ? 'group-hover:-translate-x-1' : 'group-hover:translate-x-1'
-                            }`}
-                            aria-hidden="true"
-                          />
-                        </span>
                       </button>
                     </Reveal>
                   ))}
-                </div>
-              </div>
-            </section>
-
-            {/* Deep Midnight Navy 5-Step Process Grid */}
-            <section id="process" className="cv-section bg-gradient-to-br from-navy-950 via-navy-900 to-navy-950 py-20 text-white sm:py-24">
-              <div className="mx-auto max-w-6xl px-5 sm:px-8">
-                <Reveal>
-                  <div className="max-w-2xl">
-                    <h2 className="text-3xl font-semibold text-white sm:text-4xl">
-                      {t.processTitle}
-                    </h2>
-                    <p className="mt-3 text-[15px] leading-relaxed text-white/75">
-                      {t.processSubtitle}
-                    </p>
-                  </div>
-                </Reveal>
-
-                <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-5">
-                  {PROCESS_STEPS.map((item, idx) => (
-                    <Reveal key={item.step} delay={idx * 80}>
-                      <div className="flex h-full flex-col border-t border-champagne-400/50 pt-5 transition-colors hover:border-champagne-300">
-                        <span className="font-serif-editorial text-3xl font-semibold text-champagne-300 tabular-nums">
-                          {item.step}
-                        </span>
-                        <h3 className="mt-3 text-xl font-semibold text-white">
-                          {isAr ? item.titleAr : isBn ? PROCESS_STEPS_BN[item.step]?.title ?? item.title : item.title}
-                        </h3>
-                        <p className="mt-2 text-sm leading-relaxed text-white/75">
-                          {isAr
-                            ? item.descriptionAr
-                            : isBn
-                              ? PROCESS_STEPS_BN[item.step]?.description ?? item.description
-                              : item.description}
-                        </p>
-                      </div>
-                    </Reveal>
-                  ))}
-                </div>
-              </div>
-            </section>
-
-            {/* About Split Section */}
-            <section id="about" className="cv-section bg-cream">
-              <div className="mx-auto grid max-w-6xl grid-cols-1 items-stretch gap-10 px-5 py-20 sm:px-8 lg:grid-cols-12 lg:gap-14 lg:py-24">
-                <Reveal className="order-2 flex flex-col justify-center lg:order-1 lg:col-span-7">
-                  <h2 className="text-3xl font-semibold text-navy-900 sm:text-4xl">
-                    {t.aboutTitle}
-                  </h2>
-                  <p className="mt-5 text-[15px] leading-relaxed text-ink/85">{t.aboutBody1}</p>
-                  <p className="mt-4 text-[15px] leading-relaxed text-ink/85">{t.aboutBody2}</p>
-                  <p className="mt-4 text-[15px] leading-relaxed text-ink/85">{t.aboutBody3}</p>
-                  <div className="mt-8 flex flex-wrap gap-3">
-                    <button
-                      type="button"
-                      onClick={() => scrollToForm('candidate')}
-                      className="btn-sheen inline-flex min-h-[44px] items-center justify-center rounded-lg bg-navy-900 px-6 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-navy-800 whitespace-nowrap"
-                    >
-                      {t.btnCandidateApp}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => scrollToForm('b2b')}
-                      className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-navy-900/25 bg-white px-6 text-sm font-semibold text-navy-900 transition-colors hover:bg-ivory whitespace-nowrap"
-                    >
-                      {t.btnB2bPartner}
-                    </button>
-                  </div>
-                </Reveal>
-
-                <Reveal variant="scale" delay={100} className="order-1 flex flex-col items-center justify-center lg:order-2 lg:col-span-5">
-                  <div className="luxury-card w-full max-w-sm overflow-hidden rounded-t-[180px] border border-hairline bg-white shadow-[0_24px_54px_-24px_rgba(11,31,68,0.22)]">
-                    <div className="aspect-[3/4] w-full overflow-hidden bg-sand">
-                      <img
-                        src={ASSET_DESK}
-                        alt="Safe Track Travels GCC client advisory desk overlooking skyline"
-                        loading="lazy"
-                        decoding="async"
-                        referrerPolicy="no-referrer"
-                        className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.03]"
-                      />
-                    </div>
-                    <div className="p-6 text-center">
-                      <BrandMark name={t.brandName} variant="crest" className="mb-3.5" />
-                      <h3 className="text-xl font-semibold text-navy-900">{t.aboutCardTitle}</h3>
-                      <p className="mt-2 text-xs leading-relaxed text-muted">{t.aboutCardDesc}</p>
-                    </div>
-                  </div>
-                </Reveal>
-              </div>
-            </section>
-
-            {/* Locations & Branch Network */}
-            <section id="offices" className="cv-section bg-white py-20 sm:py-24">
-              <div className="mx-auto max-w-6xl px-5 sm:px-8">
-                <div className="max-w-2xl">
-                  <h2 className="text-3xl font-semibold text-navy-900 sm:text-4xl">
-                    {t.officesTitle}
-                  </h2>
-                  <p className="mt-3 text-[15px] leading-relaxed text-muted">
-                    {t.officesSubtitle}
-                  </p>
-                </div>
-
-                <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2">
-                  <div className="rounded-2xl border border-hairline bg-ivory p-7">
-                    <div className="flex items-center gap-2 text-xs font-medium text-muted">
-                      <FlagIcon code="BD" />
-                      <span>{t.hqTag}</span>
-                    </div>
-                    <h3 className="mt-2 text-3xl font-semibold text-navy-900">
-                      {isAr ? HQ_OFFICE.nameAr : isBn ? HQ_OFFICE_BN.name : HQ_OFFICE.name}
-                    </h3>
-                    <p className="mt-1 text-sm font-medium text-navy-900/80">
-                      {isAr ? HQ_OFFICE.subtitleAr : isBn ? HQ_OFFICE_BN.subtitle : HQ_OFFICE.subtitle}
-                    </p>
-                    <div className="mt-5 space-y-2 border-t border-hairline pt-4 text-sm text-ink/85">
-                      <p>{isAr ? HQ_OFFICE.addressAr : isBn ? HQ_OFFICE_BN.address : HQ_OFFICE.address}</p>
-                      <p className="text-xs text-muted">
-                        {isAr ? HQ_OFFICE.hoursAr : isBn ? HQ_OFFICE_BN.hours : HQ_OFFICE.hours}
-                      </p>
-                    </div>
-                    <div className="mt-5 flex flex-wrap gap-4 text-sm">
-                      <a
-                        href={`tel:${HQ_OFFICE.phone}`}
-                        dir="ltr"
-                        className="inline-flex items-center gap-1.5 font-semibold text-navy-900 hover:text-champagne-600 tabular-nums"
-                      >
-                        <Phone className="h-4 w-4 text-champagne-600" aria-hidden="true" />
-                        {HQ_OFFICE.phone}
-                      </a>
-                      <a
-                        href={`mailto:${HQ_OFFICE.email}`}
-                        dir="ltr"
-                        className="inline-flex items-center gap-1.5 font-semibold text-navy-900 hover:text-champagne-600"
-                      >
-                        <Mail className="h-4 w-4 text-champagne-600" aria-hidden="true" />
-                        {HQ_OFFICE.email}
-                      </a>
-                    </div>
-                  </div>
-
-                  <div className="rounded-2xl bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 p-7 text-white shadow-[0_20px_44px_-22px_rgba(5,15,36,0.5)]">
-                    <div className="flex items-center gap-2 text-xs font-medium text-champagne-300">
-                      <FlagIcon code={country} />
-                      <span>{t.activeDeskTag}</span>
-                    </div>
-                    <h3 className="mt-2 text-3xl font-semibold text-white">
-                      {`${pickCountryCity(country, lang)} · ${pickCountryName(country, lang)}`}
-                    </h3>
-                    <p className="mt-1 text-sm font-medium text-white/80">
-                      {isAr ? activeDesk.deskLabelAr : isBn ? activeDeskBn.deskLabel : activeDesk.deskLabel}
-                    </p>
-                    <div className="mt-5 space-y-2 border-t border-white/15 pt-4 text-sm text-white/90">
-                      <p>{isAr ? activeDesk.addressAr : isBn ? activeDeskBn.address : activeDesk.address}</p>
-                      <p className="text-xs text-white/65">
-                        {isAr ? activeDesk.hoursAr : isBn ? activeDeskBn.hours : activeDesk.hours}
-                      </p>
-                    </div>
-                    <dl className="mt-5 grid grid-cols-1 gap-3 border-t border-white/15 pt-4 text-xs sm:grid-cols-12 sm:gap-4">
-                      <div className="sm:col-span-4">
-                        <dt className="text-white/65">{t.avgTimelineLabel}</dt>
-                        <dd className="mt-0.5 text-sm font-semibold text-champagne-300 tabular-nums">
-                          {isAr ? activeDesk.avgTimelineAr : isBn ? activeDeskBn.avgTimeline : activeDesk.avgTimeline}
-                        </dd>
-                      </div>
-                      <div className="sm:col-span-8">
-                        <dt className="text-white/65">{t.salaryBandLabel}</dt>
-                        <dd className="mt-0.5 text-[13px] font-semibold leading-snug text-champagne-300 tabular-nums sm:text-sm">
-                          {isAr ? activeDesk.typicalSalaryAr : isBn ? activeDeskBn.typicalSalary : activeDesk.typicalSalary}
-                        </dd>
-                      </div>
-                    </dl>
-                  </div>
-                </div>
-
-                <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-                  {COUNTRY_ORDER.map((code) => {
-                    const c = COUNTRIES[code];
-                    const active = code === country;
-                    return (
-                      <button
-                        key={code}
-                        type="button"
-                        onClick={() => handleSelectCountry(code)}
-                        className={`flex flex-col items-start rounded-lg border p-4 text-start transition-colors ${
-                          active
-                            ? 'border-navy-900 bg-navy-900 text-white'
-                            : 'border-hairline bg-ivory text-navy-900 hover:border-navy-900/40'
-                        }`}
-                      >
-                        <div className="flex items-center gap-2">
-                          <FlagIcon code={code} />
-                          <span className="text-sm font-semibold">
-                            {pickCountryName(code, lang)}
-                          </span>
-                        </div>
-                        <span className={`mt-1 text-xs ${active ? 'text-white/75' : 'text-muted'}`}>
-                          {pickCountryCity(code, lang)} ·{' '}
-                          {isAr ? c.avgTimelineAr : isBn ? COUNTRY_BN[code].avgTimeline : c.avgTimeline}
-                        </span>
-                      </button>
-                    );
-                  })}
                 </div>
               </div>
             </section>
@@ -1398,7 +1166,483 @@ export default function App() {
               </div>
             </section>
 
-            {/* FAQ Accordion (Silky CSS-Grid Expand/Collapse) */}
+            {/* Royal CTA Banner (Replaces removed Drop-Cap R section) */}
+            <section className="royal-banner py-16 text-white sm:py-20">
+              <div className="relative z-10 mx-auto flex max-w-5xl flex-col items-center px-5 text-center sm:px-8">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-champagne-300">
+                  PV Overseas Pvt Ltd · RL: 2875
+                </p>
+                <h2 className="mt-3 text-3xl font-semibold text-white sm:text-4xl">
+                  {isAr
+                    ? 'هل تبحث عن كوادر موثوقة لعائلتك أو مكتبك؟'
+                    : isBn
+                      ? 'আপনার পরিবার বা অফিসের জন্য বিশ্বস্ত কর্মী খুঁজছেন?'
+                      : 'Ready to Connect with Verified Talent?'}
+                </h2>
+                <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-white/80">
+                  {t.homePortalDesc}
+                </p>
+                <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => openAvailableCvs('cv')}
+                    className="btn-sheen inline-flex min-h-[46px] items-center justify-center gap-2 rounded-lg bg-gradient-to-b from-champagne-300 via-champagne-400 to-champagne-500 px-6 text-sm font-semibold text-navy-950 shadow-sm transition-opacity hover:opacity-95 whitespace-nowrap"
+                  >
+                    <FileText className="h-4 w-4" aria-hidden="true" />
+                    <span>{t.tabCvFormat}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openPage('contact')}
+                    className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-lg border border-champagne-300/45 bg-white/10 px-6 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20 whitespace-nowrap"
+                  >
+                    <span>{t.navContact}</span>
+                    <ArrowIcon className="h-4 w-4 text-champagne-300" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            </section>
+          </>
+        ) : null}
+
+        {/* DEDICATED SERVICES & PROCESS PAGE */}
+        {pageView === 'services' && (
+          <>
+            <section className="royal-banner py-16 text-white sm:py-20">
+              <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-champagne-300">
+                  {t.brandName} · RL: 2875
+                </p>
+                <h1 className="mt-3 text-4xl font-semibold text-white sm:text-5xl">
+                  {t.servicesTitle}
+                </h1>
+                <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-white/80">
+                  {t.servicesSubtitle}
+                </p>
+              </div>
+            </section>
+
+            {/* Full Staffing Directory & 6 Service Cards */}
+            <section id="services" className="cv-section bg-white py-16 sm:py-20">
+              <div className="mx-auto max-w-6xl px-5 sm:px-8">
+                <div className="grid grid-cols-1 gap-8 border-y border-hairline py-10 md:grid-cols-3">
+                  {DIRECTORY_COLUMNS.map((col, idx) => (
+                    <Reveal key={col.title} delay={idx * 80}>
+                      <div>
+                        <h3 className="text-xl font-semibold text-navy-900">
+                          {isAr ? col.titleAr : isBn ? DIRECTORY_BN[idx]?.title ?? col.title : col.title}
+                        </h3>
+                        <ul className="mt-4 space-y-2.5 text-sm text-muted">
+                          {col.items.map((item, itemIdx) => (
+                            <li key={item.en} className="flex items-center gap-2.5">
+                              <Check className="h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden="true" />
+                              <span>
+                                {isAr
+                                  ? item.ar
+                                  : isBn
+                                    ? DIRECTORY_BN[idx]?.items[itemIdx] ?? item.en
+                                    : item.en}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </Reveal>
+                  ))}
+                </div>
+
+                <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                  {SERVICE_CARDS.map((card, idx) => (
+                    <Reveal key={card.key} delay={idx * 65}>
+                      <button
+                        type="button"
+                        onClick={() => handleServiceCardClick(card)}
+                        className="luxury-card group flex h-full w-full flex-col items-start rounded-2xl border border-hairline bg-ivory p-6 text-start transition-all hover:border-emerald-600/45 hover:bg-white hover:shadow-[0_20px_40px_-18px_rgba(14,124,107,0.25)]"
+                      >
+                        <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-emerald-600/20 bg-emerald-50 transition-transform duration-300 group-hover:scale-105">
+                          <ServiceIcon type={card.key} />
+                        </div>
+                        <h3 className="mt-4 text-2xl font-semibold text-navy-900">
+                          {isAr ? card.titleAr : isBn ? SERVICE_CARDS_BN[card.key]?.title ?? card.title : card.title}
+                        </h3>
+                        <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">
+                          {isAr
+                            ? card.descriptionAr
+                            : isBn
+                              ? SERVICE_CARDS_BN[card.key]?.description ?? card.description
+                              : card.description}
+                        </p>
+                        <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 transition-colors group-hover:text-champagne-600">
+                          <span>
+                            {card.roleFilter
+                              ? isAr
+                                ? 'تصفية السير الذاتية'
+                                : isBn
+                                  ? 'সিভি ফিল্টার করুন'
+                                  : 'Browse Matching CVs'
+                              : isAr
+                                ? 'استفسار الشركاء'
+                                : isBn
+                                  ? 'পার্টনার ও টিকেটিং'
+                                  : 'Partner & Ticketing Inquiry'}
+                          </span>
+                          <ArrowIcon
+                            className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                              isAr ? 'group-hover:-translate-x-1' : 'group-hover:translate-x-1'
+                            }`}
+                            aria-hidden="true"
+                          />
+                        </span>
+                      </button>
+                    </Reveal>
+                  ))}
+                </div>
+              </div>
+            </section>
+
+            {/* Training & Standards Split */}
+            <section className="cv-section bg-cream">
+              <div className="mx-auto grid max-w-6xl grid-cols-1 items-stretch gap-10 px-5 py-20 sm:px-8 lg:grid-cols-12 lg:gap-14 lg:py-24">
+                <Reveal variant="scale" className="flex flex-col items-center justify-center lg:col-span-5">
+                  <div className="luxury-card w-full max-w-sm overflow-hidden rounded-t-[180px] border border-champagne-400/35 bg-white shadow-[0_24px_54px_-24px_rgba(5,21,46,0.28)]">
+                    <div className="aspect-[3/4] w-full overflow-hidden bg-sand">
+                      <img
+                        src={ASSET_TRAINING}
+                        alt="Pristine domestic hospitality training suite in Dhaka"
+                        loading="lazy"
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.03]"
+                      />
+                    </div>
+                    <div className="p-6 text-center">
+                      <BrandMark name={t.brandName} variant="crest" className="mb-3.5" />
+                      <h3 className="text-xl font-semibold text-navy-900">{t.split1Title}</h3>
+                      <p className="mt-2 text-xs leading-relaxed text-muted">{t.split1CardDesc}</p>
+                    </div>
+                  </div>
+                </Reveal>
+
+                <div className="flex flex-col justify-center lg:col-span-7">
+                  <h2 className="text-3xl font-semibold leading-tight text-navy-900 sm:text-4xl">
+                    {t.split1Heading}
+                  </h2>
+                  <p className="mt-5 text-[15px] leading-relaxed text-ink/85">{t.split1Body1}</p>
+                  <p className="mt-4 text-[15px] leading-relaxed text-ink/85">{t.split1Body2}</p>
+                  <h3 className="mt-7 text-2xl font-semibold text-navy-900">
+                    {t.split1Subheading}
+                  </h3>
+                  <p className="mt-2.5 text-[15px] leading-relaxed text-ink/85">{t.split1Body3}</p>
+                  <div className="mt-8">
+                    <button
+                      type="button"
+                      onClick={() => openPage('about')}
+                      className="btn-sheen inline-flex min-h-[44px] items-center justify-center rounded-lg bg-emerald-700 px-6 text-sm font-semibold text-white transition-colors hover:bg-emerald-600 whitespace-nowrap"
+                    >
+                      {t.btnMoreAbout}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* 5-Step Process Grid */}
+            <section id="process" className="royal-banner py-20 text-white sm:py-24">
+              <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8">
+                <Reveal>
+                  <div className="max-w-2xl">
+                    <h2 className="text-3xl font-semibold text-white sm:text-4xl">
+                      {t.processTitle}
+                    </h2>
+                    <p className="mt-3 text-[15px] leading-relaxed text-white/80">
+                      {t.processSubtitle}
+                    </p>
+                  </div>
+                </Reveal>
+
+                <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-5">
+                  {PROCESS_STEPS.map((item, idx) => (
+                    <Reveal key={item.step} delay={idx * 80}>
+                      <div className="flex h-full flex-col rounded-xl border border-champagne-400/30 bg-white/[0.06] p-5 backdrop-blur-sm transition-colors hover:border-champagne-300/70">
+                        <span className="font-serif-editorial text-3xl font-semibold text-champagne-300 tabular-nums">
+                          {item.step}
+                        </span>
+                        <h3 className="mt-3 text-xl font-semibold text-white">
+                          {isAr ? item.titleAr : isBn ? PROCESS_STEPS_BN[item.step]?.title ?? item.title : item.title}
+                        </h3>
+                        <p className="mt-2 text-sm leading-relaxed text-white/75">
+                          {isAr
+                            ? item.descriptionAr
+                            : isBn
+                              ? PROCESS_STEPS_BN[item.step]?.description ?? item.description
+                              : item.description}
+                        </p>
+                      </div>
+                    </Reveal>
+                  ))}
+                </div>
+              </div>
+            </section>
+          </>
+        )}
+
+        {/* DEDICATED ABOUT & OFFICES PAGE */}
+        {pageView === 'about' && (
+          <>
+            <section className="royal-banner py-16 text-white sm:py-20">
+              <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-champagne-300">
+                  PV Overseas Pvt Ltd · RL: 2875
+                </p>
+                <h1 className="mt-3 text-4xl font-semibold text-white sm:text-5xl">
+                  {t.aboutTitle}
+                </h1>
+                <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-white/80">
+                  {t.aboutCardDesc}
+                </p>
+              </div>
+            </section>
+
+            {/* About Split Section */}
+            <section id="about" className="cv-section bg-cream">
+              <div className="mx-auto grid max-w-6xl grid-cols-1 items-stretch gap-10 px-5 py-20 sm:px-8 lg:grid-cols-12 lg:gap-14 lg:py-24">
+                <Reveal className="order-2 flex flex-col justify-center lg:order-1 lg:col-span-7">
+                  <p className="text-[15px] leading-relaxed text-ink/85">{t.aboutBody1}</p>
+                  <p className="mt-4 text-[15px] leading-relaxed text-ink/85">{t.aboutBody2}</p>
+                  <p className="mt-4 text-[15px] leading-relaxed text-ink/85">{t.aboutBody3}</p>
+                  <div className="mt-8 flex flex-wrap gap-3">
+                    <button
+                      type="button"
+                      onClick={() => scrollToForm('candidate')}
+                      className="btn-sheen inline-flex min-h-[44px] items-center justify-center rounded-lg bg-emerald-700 px-6 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-emerald-600 whitespace-nowrap"
+                    >
+                      {t.btnCandidateApp}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => scrollToForm('b2b')}
+                      className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-navy-900/25 bg-white px-6 text-sm font-semibold text-navy-900 transition-colors hover:bg-ivory whitespace-nowrap"
+                    >
+                      {t.btnB2bPartner}
+                    </button>
+                  </div>
+                </Reveal>
+
+                <Reveal variant="scale" delay={100} className="order-1 flex flex-col items-center justify-center lg:order-2 lg:col-span-5">
+                  <div className="luxury-card w-full max-w-sm overflow-hidden rounded-t-[180px] border border-champagne-400/35 bg-white shadow-[0_24px_54px_-24px_rgba(5,21,46,0.28)]">
+                    <div className="aspect-[3/4] w-full overflow-hidden bg-sand">
+                      <img
+                        src={ASSET_DESK}
+                        alt="Safe Track Travels GCC client advisory desk overlooking skyline"
+                        loading="lazy"
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.03]"
+                      />
+                    </div>
+                    <div className="p-6 text-center">
+                      <BrandMark name={t.brandName} variant="crest" className="mb-3.5" />
+                      <h3 className="text-xl font-semibold text-navy-900">{t.aboutCardTitle}</h3>
+                      <p className="mt-2 text-xs leading-relaxed text-muted">{t.aboutCardDesc}</p>
+                    </div>
+                  </div>
+                </Reveal>
+              </div>
+            </section>
+
+            {/* Our Approach Pillars */}
+            <section id="approach" className="cv-section bg-white py-20 sm:py-24">
+              <div className="mx-auto max-w-6xl px-5 sm:px-8">
+                <Reveal>
+                  <div className="max-w-2xl">
+                    <h2 className="text-3xl font-semibold text-navy-900 sm:text-4xl">
+                      {t.approachTitle}
+                    </h2>
+                    <p className="mt-3 text-[15px] leading-relaxed text-muted">
+                      {t.approachSubtitle}
+                    </p>
+                  </div>
+                </Reveal>
+
+                <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
+                  {APPROACH_ITEMS.map((item, idx) => (
+                    <Reveal key={item.number} delay={idx * 65}>
+                      <div className="flex h-full flex-col rounded-2xl border border-hairline bg-ivory p-6 transition-colors hover:border-emerald-600/40">
+                        <span className="font-serif-editorial text-3xl font-semibold text-champagne-600 tabular-nums">
+                          {item.number}
+                        </span>
+                        <h3 className="mt-2.5 text-2xl font-semibold text-navy-900">
+                          {isAr ? item.titleAr : isBn ? APPROACH_BN[item.number]?.title ?? item.title : item.title}
+                        </h3>
+                        <p className="mt-2.5 text-[15px] leading-relaxed text-muted">
+                          {isAr
+                            ? item.descriptionAr
+                            : isBn
+                              ? APPROACH_BN[item.number]?.description ?? item.description
+                              : item.description}
+                        </p>
+                      </div>
+                    </Reveal>
+                  ))}
+                </div>
+              </div>
+            </section>
+
+            {/* Locations & Branch Network */}
+            <section id="offices" className="cv-section bg-ivory py-20 sm:py-24">
+              <div className="mx-auto max-w-6xl px-5 sm:px-8">
+                <div className="max-w-2xl">
+                  <h2 className="text-3xl font-semibold text-navy-900 sm:text-4xl">
+                    {t.officesTitle}
+                  </h2>
+                  <p className="mt-3 text-[15px] leading-relaxed text-muted">
+                    {t.officesSubtitle}
+                  </p>
+                </div>
+
+                <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2">
+                  <div className="rounded-2xl border border-hairline bg-white p-7 shadow-sm">
+                    <div className="flex items-center gap-2 text-xs font-medium text-emerald-700">
+                      <FlagIcon code="BD" />
+                      <span>{t.hqTag}</span>
+                    </div>
+                    <h3 className="mt-2 text-3xl font-semibold text-navy-900">
+                      {isAr ? HQ_OFFICE.nameAr : isBn ? HQ_OFFICE_BN.name : HQ_OFFICE.name}
+                    </h3>
+                    <p className="mt-1 text-sm font-medium text-navy-900/80">
+                      {isAr ? HQ_OFFICE.subtitleAr : isBn ? HQ_OFFICE_BN.subtitle : HQ_OFFICE.subtitle}
+                    </p>
+                    <div className="mt-5 space-y-2 border-t border-hairline pt-4 text-sm text-ink/85">
+                      <p>{isAr ? HQ_OFFICE.addressAr : isBn ? HQ_OFFICE_BN.address : HQ_OFFICE.address}</p>
+                      <p className="text-xs text-muted">
+                        {isAr ? HQ_OFFICE.hoursAr : isBn ? HQ_OFFICE_BN.hours : HQ_OFFICE.hours}
+                      </p>
+                    </div>
+                    <div className="mt-5 flex flex-wrap gap-4 text-sm">
+                      <a
+                        href={`tel:${HQ_OFFICE.phone}`}
+                        dir="ltr"
+                        className="inline-flex items-center gap-1.5 font-semibold text-navy-900 hover:text-emerald-700 tabular-nums"
+                      >
+                        <Phone className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                        {HQ_OFFICE.phone}
+                      </a>
+                      <a
+                        href={`mailto:${HQ_OFFICE.email}`}
+                        dir="ltr"
+                        className="inline-flex items-center gap-1.5 font-semibold text-navy-900 hover:text-emerald-700"
+                      >
+                        <Mail className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                        {HQ_OFFICE.email}
+                      </a>
+                    </div>
+                  </div>
+
+                  <div className={`desk-theme-${country} rounded-2xl border border-champagne-400/30 p-7 text-white shadow-[0_22px_48px_-22px_rgba(5,21,46,0.55)]`}>
+                    <div className="flex items-center gap-2 text-xs font-medium text-champagne-300">
+                      <FlagIcon code={country} />
+                      <span>{t.activeDeskTag}</span>
+                    </div>
+                    <h3 className="mt-2 text-3xl font-semibold text-white">
+                      {`${pickCountryCity(country, lang)} · ${pickCountryName(country, lang)}`}
+                    </h3>
+                    <p className="mt-1 text-sm font-medium text-white/80">
+                      {isAr ? activeDesk.deskLabelAr : isBn ? activeDeskBn.deskLabel : activeDesk.deskLabel}
+                    </p>
+                    <div className="mt-5 space-y-2 border-t border-white/15 pt-4 text-sm text-white/90">
+                      <p>{isAr ? activeDesk.addressAr : isBn ? activeDeskBn.address : activeDesk.address}</p>
+                      <p className="text-xs text-white/70">
+                        {isAr ? activeDesk.hoursAr : isBn ? activeDeskBn.hours : activeDesk.hours}
+                      </p>
+                    </div>
+                    <dl className="mt-5 grid grid-cols-1 gap-3 border-t border-white/15 pt-4 text-xs sm:grid-cols-12 sm:gap-4">
+                      <div className="sm:col-span-4">
+                        <dt className="text-white/70">{t.avgTimelineLabel}</dt>
+                        <dd className="mt-0.5 text-sm font-semibold text-champagne-300 tabular-nums">
+                          {isAr ? activeDesk.avgTimelineAr : isBn ? activeDeskBn.avgTimeline : activeDesk.avgTimeline}
+                        </dd>
+                      </div>
+                      <div className="sm:col-span-8">
+                        <dt className="text-white/70">{t.salaryBandLabel}</dt>
+                        <dd className="mt-0.5 text-[13px] font-semibold leading-snug text-champagne-300 tabular-nums sm:text-sm">
+                          {isAr ? activeDesk.typicalSalaryAr : isBn ? activeDeskBn.typicalSalary : activeDesk.typicalSalary}
+                        </dd>
+                      </div>
+                    </dl>
+                  </div>
+                </div>
+
+                <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+                  {COUNTRY_ORDER.map((code) => {
+                    const c = COUNTRIES[code];
+                    const active = code === country;
+                    return (
+                      <button
+                        key={code}
+                        type="button"
+                        onClick={() => handleSelectCountry(code)}
+                        className={`flex flex-col items-start rounded-xl border p-4 text-start transition-all ${
+                          active
+                            ? `desk-theme-${code} border-champagne-400/50 text-white shadow-md`
+                            : 'border-hairline bg-white text-navy-900 hover:border-emerald-600/40'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2">
+                          <FlagIcon code={code} />
+                          <span className="text-sm font-semibold">
+                            {pickCountryName(code, lang)}
+                          </span>
+                        </div>
+                        <span className={`mt-1 text-xs ${active ? 'text-white/80' : 'text-muted'}`}>
+                          {pickCountryCity(code, lang)} ·{' '}
+                          {isAr ? c.avgTimelineAr : isBn ? COUNTRY_BN[code].avgTimeline : c.avgTimeline}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </section>
+          </>
+        )}
+
+        {/* DEDICATED CONTACT & FAQ PAGE */}
+        {pageView === 'contact' && (
+          <>
+            <section className="royal-banner py-16 text-white sm:py-20">
+              <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-champagne-300">
+                  {t.hqTag} · {HQ_OFFICE.phone}
+                </p>
+                <h1 className="mt-3 text-4xl font-semibold text-white sm:text-5xl">
+                  {t.navContact} & {t.navFaq}
+                </h1>
+                <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-white/80">
+                  {t.officesSubtitle}
+                </p>
+              </div>
+            </section>
+
+            {/* Triple-Tab Inquiry Form */}
+            <Suspense
+              fallback={
+                <section id="request-worker" className="cv-section bg-cream py-20">
+                  <div className="mx-auto max-w-4xl px-5 sm:px-8">
+                    <div className="h-[320px] rounded-2xl border border-hairline bg-white/70" />
+                  </div>
+                </section>
+              }
+            >
+              <InquirySection
+                lang={lang}
+                activeCountry={country}
+                activeTab={inquiryTab}
+                prefillCvCode={prefillCvCode}
+                onChangeTab={setInquiryTab}
+              />
+            </Suspense>
+
+            {/* FAQ Accordion */}
             <section id="faq" className="cv-section bg-white py-20 sm:py-24">
               <div className="mx-auto max-w-4xl px-5 sm:px-8">
                 <Reveal>
@@ -1419,7 +1663,7 @@ export default function App() {
                           type="button"
                           onClick={() => setOpenFaqId(open ? '' : item.id)}
                           aria-expanded={open}
-                          className="flex w-full min-h-[60px] items-center justify-between gap-4 py-5 text-start transition-colors hover:text-navy-700"
+                          className="flex w-full min-h-[60px] items-center justify-between gap-4 py-5 text-start transition-colors hover:text-emerald-700"
                         >
                           <span className="font-serif-editorial text-xl font-semibold text-navy-900 sm:text-2xl">
                             {isAr
@@ -1429,7 +1673,7 @@ export default function App() {
                                 : item.question}
                           </span>
                           <ChevronDown
-                            className={`h-5 w-5 shrink-0 text-champagne-600 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                            className={`h-5 w-5 shrink-0 text-emerald-600 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                               open ? 'rotate-180' : ''
                             }`}
                             aria-hidden="true"
@@ -1452,42 +1696,12 @@ export default function App() {
                 </div>
               </div>
             </section>
-
-            {/* Triple-Tab Inquiry Form (Lazy-loaded so Firebase SDK stays off critical initial load) */}
-            <Suspense
-              fallback={
-                <section id="request-worker" className="cv-section bg-cream py-20">
-                  <div className="mx-auto max-w-4xl px-5 sm:px-8">
-                    <div className="h-[320px] rounded-2xl border border-hairline bg-white/70" />
-                  </div>
-                </section>
-              }
-            >
-              <InquirySection
-                lang={lang}
-                activeCountry={country}
-                activeTab={inquiryTab}
-                prefillCvCode={prefillCvCode}
-                onChangeTab={setInquiryTab}
-              />
-            </Suspense>
-
-            {/* Drop-Cap Editorial Band */}
-            <section className="cv-section border-t border-hairline bg-white py-16 sm:py-20">
-              <Reveal>
-                <div className="mx-auto max-w-4xl px-5 sm:px-8">
-                  <p className="dropcap-paragraph text-[17px] leading-[1.85] text-ink/85 sm:text-lg">
-                    {t.dropcapText}
-                  </p>
-                </div>
-              </Reveal>
-            </section>
           </>
         )}
       </main>
 
-      {/* Minimal Executive Midnight Navy Footer */}
-      <footer className="bg-navy-950 py-14 text-white">
+      {/* Executive Gulf Royal Luxury Footer */}
+      <footer className="border-t border-champagne-400/25 bg-gradient-to-br from-[#041126] via-navy-950 to-[#063830] py-14 text-white">
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
           <div className="flex flex-col items-start justify-between gap-8 border-b border-white/15 pb-9 md:flex-row md:items-center">
             <BrandMark
@@ -1504,7 +1718,7 @@ export default function App() {
             >
               <button
                 type="button"
-                onClick={() => goHomeAndScroll('about')}
+                onClick={() => openPage('about')}
                 className="transition-colors hover:text-champagne-300"
               >
                 {t.navAbout}
@@ -1532,17 +1746,17 @@ export default function App() {
               </button>
               <button
                 type="button"
-                onClick={() => goHomeAndScroll('services')}
+                onClick={() => openPage('services')}
                 className="transition-colors hover:text-champagne-300"
               >
                 {t.navServices}
               </button>
               <button
                 type="button"
-                onClick={() => goHomeAndScroll('faq')}
+                onClick={() => openPage('contact')}
                 className="transition-colors hover:text-champagne-300"
               >
-                {t.navFaq}
+                {t.navContact}
               </button>
               {COUNTRY_ORDER.map((code) => (
                 <button
@@ -1671,6 +1885,7 @@ export default function App() {
             onSelectCountry={handleSelectCountry}
             onChangeLang={setLang}
             onNavigateHome={goHomeAndScroll}
+            onNavigatePage={openPage}
             onNavigateCvs={(tab = 'cv') => openAvailableCvs(tab)}
             onNavigateTrack={() => openTrackerPage()}
             onNavigateAdmin={openAdminPortal}
