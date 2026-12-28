@@ -41,6 +41,10 @@ import {
   exportSheetToPdf,
   generateSheetPdfFile,
 } from '../lib/cvPdfGenerator';
+import {
+  getCandidateResumeData,
+  localizeProficiency,
+} from '../data/resumeDefaults';
 import { OfficialResumeSheet } from './OfficialResumeSheet';
 import { FlagIcon } from './FlagIcon';
 
@@ -286,6 +290,7 @@ export function CvModal({
   const religionText = pickReligionLabel(candidate.religion, lang);
   const countryName = pickCountryName(candidate.country, lang);
   const pdfLabels = PDF_DOSSIER_LABELS[lang];
+  const resumeMeta = getCandidateResumeData(candidate, lang);
   const gamcaLabel =
     candidate.gamcaStatus === 'Cleared' ? pdfLabels.gamcaCleared : pdfLabels.gamcaScheduled;
   const bmetLabel =
@@ -873,6 +878,28 @@ export function CvModal({
                 <h4 className="mb-2 text-xs font-semibold tracking-wide text-muted">
                   {t.modalLanguages}
                 </h4>
+                <div className="mb-3 flex flex-wrap gap-2">
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold ${
+                      resumeMeta.arabicLevel === 'NO'
+                        ? 'border-rose-200 bg-rose-50 text-rose-700'
+                        : 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                    }`}
+                  >
+                    <span>{isAr ? 'العربية:' : isBn ? 'আরবি:' : 'Arabic:'}</span>
+                    <span>{localizeProficiency(resumeMeta.arabicLevel, lang)}</span>
+                  </span>
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold ${
+                      resumeMeta.englishLevel === 'NO'
+                        ? 'border-rose-200 bg-rose-50 text-rose-700'
+                        : 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                    }`}
+                  >
+                    <span>{isAr ? 'الإنجليزية:' : isBn ? 'ইংরেজি:' : 'English:'}</span>
+                    <span>{localizeProficiency(resumeMeta.englishLevel, lang)}</span>
+                  </span>
+                </div>
                 <ul className="space-y-1.5 text-sm text-ink">
                   {loc.languages.map((language) => (
                     <li key={language} className="flex items-center gap-2">

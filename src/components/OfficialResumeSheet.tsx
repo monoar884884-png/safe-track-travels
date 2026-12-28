@@ -586,7 +586,7 @@ export function OfficialResumeSheet({
                               style={{
                                 width: '39%',
                                 backgroundColor: '#ffffff',
-                                color: res.arabicLevel === 'NO' ? '#be123c' : '#0b2b6b',
+                                color: res.arabicLevel === 'NO' ? '#be123c' : '#047857',
                                 fontWeight: 800,
                                 padding: '6.5px 8px',
                                 textAlign: 'center',
@@ -621,7 +621,7 @@ export function OfficialResumeSheet({
                             <td
                               style={{
                                 backgroundColor: '#f8fafc',
-                                color: res.englishLevel === 'NO' ? '#be123c' : '#0b2b6b',
+                                color: res.englishLevel === 'NO' ? '#be123c' : '#047857',
                                 fontWeight: 800,
                                 padding: '6.5px 8px',
                                 textAlign: 'center',

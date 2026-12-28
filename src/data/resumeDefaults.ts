@@ -261,27 +261,53 @@ export const RESUME_LABELS: Record<
 export function localizeProficiency(level: string, lang: LangCode): string {
   const norm = level.trim().toUpperCase();
   const map: Record<string, Record<LangCode, string>> = {
+    YES: { en: 'YES', ar: 'نعم', bn: 'হ্যাঁ' },
     EXCELLENT: { en: 'EXCELLENT', ar: 'ممتازة', bn: 'চমৎকার' },
     FLUENT: { en: 'FLUENT', ar: 'طلاقة', bn: 'সাবলীল' },
     GOOD: { en: 'GOOD', ar: 'جيدة', bn: 'ভালো' },
     BASIC: { en: 'BASIC', ar: 'أساسيات', bn: 'প্রাথমিক' },
     NO: { en: 'NO', ar: 'لا', bn: 'না' },
   };
-  return map[norm]?.[lang] ?? (level || (lang === 'ar' ? 'جيدة' : lang === 'bn' ? 'ভালো' : 'GOOD'));
+  return map[norm]?.[lang] ?? (level || (lang === 'ar' ? 'نعم' : lang === 'bn' ? 'হ্যাঁ' : 'YES'));
 }
 
 function inferProficiency(languages: string[], keyword: string): string {
   const hit = languages.find((l) => l.toLowerCase().includes(keyword.toLowerCase())) || '';
   if (!hit) return 'NO';
+  if (/\byes\b/i.test(hit)) return 'YES';
   if (/fluent|excellent/i.test(hit)) return 'FLUENT';
   if (/good|conversational/i.test(hit)) return 'GOOD';
+  if (/\bno\b/i.test(hit)) return 'NO';
   return 'BASIC';
 }
 
 export function getCandidateResumeData(cv: CandidateCV, lang: LangCode): CandidateResumeData {
+  const lowerSkills = cv.skills.map((s) => s.trim().toLowerCase());
+  const hasExplicitSkills = lowerSkills.length > 0;
   const joinedSkills = `${cv.role} ${cv.skills.join(' ')} ${cv.summary}`.toLowerCase();
-  const hasArabic = cv.arabicLevel || inferProficiency(cv.languages, 'arabic');
-  const hasEnglish = cv.englishLevel || 'NO';
+
+  // Match acc.tastabit.com public_country_cv.php rule:
+  // If arabicLevel is not explicitly YES/NO, experienced candidates default to YES.
+  const isExperienced =
+    cv.experienceLevel === 'Experienced' ||
+    (Array.isArray(cv.employmentExperiences) && cv.employmentExperiences.length > 0);
+  const rawArabic = (cv.arabicLevel || '').trim().toUpperCase();
+  const inferredArabic = inferProficiency(cv.languages, 'arabic');
+  const hasArabic =
+    rawArabic === 'YES' || rawArabic === 'NO' || rawArabic === 'GOOD' || rawArabic === 'FLUENT' || rawArabic === 'EXCELLENT' || rawArabic === 'BASIC'
+      ? rawArabic
+      : inferredArabic !== 'NO'
+        ? inferredArabic
+        : isExperienced
+          ? 'YES'
+          : 'NO';
+
+  const rawEnglish = (cv.englishLevel || '').trim().toUpperCase();
+  const inferredEnglish = inferProficiency(cv.languages, 'english');
+  const hasEnglish =
+    rawEnglish === 'YES' || rawEnglish === 'NO' || rawEnglish === 'GOOD' || rawEnglish === 'FLUENT' || rawEnglish === 'EXCELLENT' || rawEnglish === 'BASIC'
+      ? rawEnglish
+      : inferredEnglish;
 
   const today = new Date();
   const formattedDate = `${String(today.getDate()).padStart(2, '0')}-${String(today.getMonth() + 1).padStart(2, '0')}-${today.getFullYear()}`;
@@ -305,20 +331,50 @@ export function getCandidateResumeData(cv: CandidateCV, lang: LangCode): Candida
         : cv.priorCountry;
 
   const historyEntries = parseExperienceHistory(cv.experienceHistory);
+  const structuredEntries = Array.isArray(cv.employmentExperiences)
+    ? cv.employmentExperiences
+    : [];
   const employmentRows: EmploymentHistoryRow[] =
-    historyEntries.length > 0
-      ? historyEntries.map((entry) => ({
-          country: lang === 'ar' ? entry.countryAr || entry.country : entry.country,
-          position: cv.role,
-          duration: lang === 'ar' ? entry.yearsAr || entry.years : entry.years,
+    structuredEntries.length > 0
+      ? structuredEntries.map((entry) => ({
+          country: entry.country || 'N/A',
+          position: entry.position || cv.role,
+          duration: entry.duration || 'N/A',
         }))
-      : [
-          {
-            country: priorCountry,
+      : historyEntries.length > 0
+        ? historyEntries.map((entry) => ({
+            country: lang === 'ar' ? entry.countryAr || entry.country : entry.country,
             position: cv.role,
-            duration: expDuration,
-          },
-        ];
+            duration: lang === 'ar' ? entry.yearsAr || entry.years : entry.years,
+          }))
+        : [
+            {
+              country: priorCountry,
+              position: cv.role,
+              duration: expDuration,
+            },
+          ];
+
+  const hasSkillLabel = (patterns: RegExp[]): boolean =>
+    lowerSkills.some((s) => patterns.some((p) => p.test(s)));
+
+  const capabilities: Record<CapabilityKey, boolean> = hasExplicitSkills
+    ? {
+        infants_care: hasSkillLabel([/infant/, /baby/, /child/, /nanny/]),
+        elder_care: hasSkillLabel([/elder/, /senior/, /old/]),
+        help_cooking: hasSkillLabel([/help.*cook/, /assist.*cook/]),
+        cleaning: hasSkillLabel([/clean/, /housekeep/]),
+        cooking: hasSkillLabel([/^cooking$/, /^(?!.*help).*cook/]),
+        washing_ironing: hasSkillLabel([/wash/, /iron/, /laundry/]),
+      }
+    : {
+        infants_care: /nanny|babysit|infant|child|baby/.test(joinedSkills),
+        elder_care: /elder|senior|caregiver|companion/.test(joinedSkills),
+        help_cooking: /cook|kitchen|meal|tea|housemaid|domestic/.test(joinedSkills),
+        cleaning: true,
+        cooking: /cook|kabsa|rice|meal|kitchen/.test(joinedSkills),
+        washing_ironing: true,
+      };
 
   return {
     refCode: `STT-${cv.code}`,
@@ -333,13 +389,6 @@ export function getCandidateResumeData(cv: CandidateCV, lang: LangCode): Candida
     arabicLevel: hasArabic,
     englishLevel: hasEnglish,
     employmentRows,
-    capabilities: {
-      infants_care: /nanny|babysit|infant|child|baby/.test(joinedSkills),
-      elder_care: /elder|senior|caregiver|companion/.test(joinedSkills),
-      help_cooking: /cook|kitchen|meal|tea|housemaid|domestic/.test(joinedSkills),
-      cleaning: true,
-      cooking: /cook|kabsa|rice|meal|kitchen/.test(joinedSkills),
-      washing_ironing: true,
-    },
+    capabilities,
   };
 }

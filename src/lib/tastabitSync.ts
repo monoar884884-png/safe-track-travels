@@ -34,6 +34,9 @@ export interface TastabitPassengerRecord {
   experienceYears: string;
   priorCountry: string;
   employmentExperiences: Array<{ country: string; position?: string; duration: string }>;
+  arabicLevel: string;
+  englishLevel: string;
+  resumeDate: string;
   religion: ReligionType;
   age: number;
   nationality: string;
@@ -307,12 +310,36 @@ export function normalizeTastabitPassenger(
       ? 'Non-Muslim'
       : 'Muslim';
 
-  const expYears = pickFirst(obj, ['experienceYears', 'experience_years', 'experience']) || '2 Years';
+  const rawExpArr = obj.employment_experiences ?? obj.employmentExperiences;
+  const employmentExperiences: Array<{ country: string; position?: string; duration: string }> = [];
+  if (Array.isArray(rawExpArr)) {
+    for (const entry of rawExpArr.slice(0, 12)) {
+      if (!entry || typeof entry !== 'object') continue;
+      const eObj = entry as Record<string, unknown>;
+      const ec = clipString(asString(eObj.country), 80);
+      const ep = clipString(asString(eObj.position), 80);
+      const ed = clipString(asString(eObj.duration), 60);
+      if (ec || ed) {
+        employmentExperiences.push({
+          country: ec || 'Abroad',
+          position: ep || undefined,
+          duration: ed,
+        });
+      }
+    }
+  }
+
+  const rawExpYears = pickFirst(obj, ['experienceYears', 'experience_years', 'experience']);
   const rawExpLevel = pickFirst(obj, ['experienceLevel', 'experience_level']).toLowerCase();
-  const experienceLevel: ExperienceLevel =
-    rawExpLevel.includes('fresh') || expYears.toLowerCase().includes('fresh')
-      ? 'Fresher'
-      : 'Experienced';
+  const hasRealExpFromData =
+    employmentExperiences.length > 0 ||
+    (rawExpYears !== '' && !/^(fresh|fresher|no|none|n\/a|0)$/i.test(rawExpYears.trim()));
+  const experienceLevel: ExperienceLevel = rawExpLevel.includes('fresh')
+    ? 'Fresher'
+    : hasRealExpFromData
+      ? 'Experienced'
+      : 'Fresher';
+  const expYears = rawExpYears || (experienceLevel === 'Fresher' ? 'No Experience' : 'Experienced');
 
   const rawGamca = pickFirst(obj, ['gamcaStatus', 'gamca_status', 'medical_status']).toLowerCase();
   const gamcaStatus: 'Cleared' | 'Scheduled' =
@@ -356,24 +383,17 @@ export function normalizeTastabitPassenger(
   const skills = pickList(obj, ['skills', 'capabilities']);
   const languages = pickList(obj, ['languages', 'language']);
 
-  const rawExpArr = obj.employment_experiences ?? obj.employmentExperiences;
-  const employmentExperiences: Array<{ country: string; position?: string; duration: string }> = [];
-  if (Array.isArray(rawExpArr)) {
-    for (const entry of rawExpArr.slice(0, 12)) {
-      if (!entry || typeof entry !== 'object') continue;
-      const eObj = entry as Record<string, unknown>;
-      const ec = clipString(asString(eObj.country), 80);
-      const ep = clipString(asString(eObj.position), 80);
-      const ed = clipString(asString(eObj.duration), 60);
-      if (ec || ed) {
-        employmentExperiences.push({
-          country: ec || 'Abroad',
-          position: ep || undefined,
-          duration: ed,
-        });
-      }
-    }
-  }
+  const rawArabic = pickFirst(obj, ['arabicLevel', 'arabic_level', 'arabic_proficiency']).toUpperCase();
+  const rawEnglish = pickFirst(obj, ['englishLevel', 'english_level', 'english_proficiency']).toUpperCase();
+  const arabicLevel =
+    rawArabic === 'YES' || rawArabic === 'NO'
+      ? rawArabic
+      : experienceLevel === 'Experienced'
+        ? 'YES'
+        : 'NO';
+  const englishLevel =
+    rawEnglish === 'YES' || rawEnglish === 'NO' ? rawEnglish : 'NO';
+  const resumeDate = clipString(pickFirst(obj, ['resumeDate', 'resume_date']), 32);
 
   return {
     ok: true,
@@ -392,6 +412,9 @@ export function normalizeTastabitPassenger(
         SCHEMA_LIMITS.PRIOR_COUNTRY_MAX
       ),
       employmentExperiences,
+      arabicLevel,
+      englishLevel,
+      resumeDate,
       religion,
       age,
       nationality: clipString(
@@ -475,6 +498,9 @@ export function passengerToCandidatePayload(rec: TastabitPassengerRecord): Candi
     priorCountry: rec.priorCountry,
     priorCountryAr: rec.priorCountry,
     employmentExperiences: rec.employmentExperiences.length > 0 ? rec.employmentExperiences : undefined,
+    arabicLevel: rec.arabicLevel,
+    englishLevel: rec.englishLevel,
+    resumeDate: rec.resumeDate || undefined,
     religion: rec.religion,
     age: rec.age,
     nationality: rec.nationality,
