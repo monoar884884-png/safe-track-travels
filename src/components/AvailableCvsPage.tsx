@@ -619,11 +619,12 @@ export function AvailableCvsPage({
             </div>
           </div>
         ) : activeTab === 'cv' ? (
-          /* TAB 1: CV FORMAT WITH APPLICANT PHOTOS */
-          <div ref={gridRef} className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          /* TAB 1: CV FORMAT WITH CRYSTAL-CLEAR HD PORTRAITS */
+          <div ref={gridRef} className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {filteredCvs.map((cv) => {
               const fallbackMedia = getCandidateMedia(cv.id);
-              const photoUrl = cv.photoUrl || fallbackMedia.photoUrl;
+              const passportFallback = cv.photoUrl || fallbackMedia.photoUrl;
+              const primaryHdPhoto = cv.fullBodyPhotoUrl || passportFallback;
               const saved = shortlist.includes(cv.code);
               const roleText = pickRoleLabel(cv.role, lang);
               const statusText = pickStatusLabel(cv.status, lang);
@@ -636,12 +637,12 @@ export function AvailableCvsPage({
                 <article
                   key={cv.id}
                   data-cv-card-id={cv.id}
-                  className={`cv-card-zoom group flex flex-col overflow-hidden rounded-xl border border-hairline bg-white shadow-sm ${
+                  className={`cv-card-zoom group flex flex-col overflow-hidden rounded-2xl border border-hairline bg-white shadow-[0_14px_34px_-18px_rgba(5,21,46,0.22)] transition-all duration-300 hover:-translate-y-1 hover:border-champagne-400/60 hover:shadow-[0_24px_48px_-20px_rgba(14,124,107,0.3)] ${
                     isFocused ? 'cv-card-focus' : ''
                   }`}
                 >
-                  {/* Full Applicant Portrait Photo (tap/click opens full CV) */}
-                  <div className="relative aspect-[4/4.3] w-full overflow-hidden bg-sand">
+                  {/* Crystal-Clear HD Portrait Frame (aspect 3:4 matches 832x1176 native ratio) */}
+                  <div className="relative aspect-[3/4] w-full overflow-hidden bg-gradient-to-b from-[#f7f2e8] to-[#ebe2cf]">
                     <button
                       type="button"
                       onClick={() => onOpenCv(cv)}
@@ -649,24 +650,29 @@ export function AvailableCvsPage({
                       aria-label={`${t.viewFullCv}: ${loc.name}`}
                     >
                       <img
-                        src={photoUrl}
+                        src={primaryHdPhoto}
                         alt={loc.name}
                         loading="lazy"
                         decoding="async"
                         referrerPolicy="no-referrer"
-                        className="h-full w-full object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
+                        onError={(e) => {
+                          if (e.currentTarget.src !== passportFallback) {
+                            e.currentTarget.src = passportFallback;
+                          }
+                        }}
+                        className="h-full w-full object-cover object-top contrast-[1.03] saturate-[1.05] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
                       />
                     </button>
                     <button
                       type="button"
                       onClick={() => onToggleShortlist(cv.code)}
                       aria-label={saved ? 'Remove from selection bag' : 'Add to selection bag'}
-                      className={`absolute top-3 inline-flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-semibold backdrop-blur-sm transition-all duration-200 active:scale-[0.96] ${
-                        isAr ? 'left-3' : 'right-3'
+                      className={`absolute top-2.5 inline-flex h-8 items-center gap-1 rounded-full border px-2.5 text-[11px] font-semibold backdrop-blur-md transition-all duration-200 active:scale-[0.96] ${
+                        isAr ? 'left-2.5' : 'right-2.5'
                       } ${
                         saved
-                          ? 'border-champagne-400 bg-navy-900 text-champagne-300 shadow-md'
-                          : 'border-white/70 bg-white/95 text-navy-900 shadow-sm hover:border-champagne-400 hover:bg-white'
+                          ? 'border-champagne-400 bg-navy-950/90 text-champagne-300 shadow-md'
+                          : 'border-white/80 bg-white/90 text-navy-900 shadow-sm hover:border-emerald-500 hover:bg-white'
                       }`}
                     >
                       {saved ? (
@@ -676,47 +682,47 @@ export function AvailableCvsPage({
                         </>
                       ) : (
                         <>
-                          <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
+                          <Bookmark className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
                           <span>{isAr ? 'إضافة' : lang === 'bn' ? 'যোগ করুন' : 'Add'}</span>
                         </>
                       )}
                     </button>
-                    <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-navy-950/85 via-navy-950/40 to-transparent px-4 pb-3 pt-10 text-xs text-white">
-                      <span className="inline-flex items-center gap-1.5 font-semibold tabular-nums">
-                        <FlagIcon code={cv.country} className="h-2.5 w-4" />
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-navy-950/90 via-navy-950/45 to-transparent px-3 pb-2.5 pt-10 text-[11px] text-white">
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-navy-950/50 px-2 py-0.5 font-semibold backdrop-blur-sm tabular-nums">
+                        <FlagIcon code={cv.country} className="h-2.5 w-3.5" />
                         {cv.code}
                       </span>
-                      <span className="tabular-nums">
+                      <span className="rounded-full border border-champagne-300/30 bg-navy-950/50 px-2 py-0.5 font-medium text-champagne-200 backdrop-blur-sm tabular-nums">
                         {loc.ageText} {t.yrsSuffix}
                       </span>
                     </div>
                   </div>
 
                   {/* Structured CV Body */}
-                  <div className="flex flex-1 flex-col p-5">
-                    <h3 className="text-2xl font-semibold leading-tight text-navy-900">
+                  <div className="flex flex-1 flex-col p-4">
+                    <h3 className="text-xl font-semibold leading-tight text-navy-900">
                       <button
                         type="button"
                         onClick={() => onOpenCv(cv)}
-                        className="text-start transition-colors hover:text-champagne-600"
+                        className="text-start transition-colors hover:text-emerald-700"
                       >
                         {loc.name}
                       </button>
                     </h3>
 
-                    <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 border-y border-hairline py-2 text-xs text-muted">
-                      <span className="font-semibold text-navy-900">{roleText}</span>
+                    <div className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 border-y border-hairline py-2 text-[11px] text-muted">
+                      <span className="font-semibold text-emerald-800">{roleText}</span>
                       <span aria-hidden="true">·</span>
                       <span>{statusText}</span>
                       <span aria-hidden="true">·</span>
                       <span>{relText}</span>
                     </div>
 
-                    <p className="mt-3 line-clamp-2 flex-1 text-sm leading-relaxed text-ink/85">
+                    <p className="mt-2.5 line-clamp-2 flex-1 text-xs leading-relaxed text-ink/80">
                       {loc.summary}
                     </p>
 
-                    <dl className="mt-4 grid grid-cols-2 gap-3 text-xs">
+                    <dl className="mt-3 grid grid-cols-2 gap-2.5 text-[11px]">
                       <div>
                         <dt className="text-muted">
                           {isAr ? 'الخبرة' : lang === 'bn' ? 'অভিজ্ঞতা' : 'Experience'}
@@ -731,19 +737,19 @@ export function AvailableCvsPage({
                           {loc.priorCountry}
                         </dd>
                       </div>
-                      <div className="col-span-2 flex items-center justify-between border-t border-hairline pt-2.5">
+                      <div className="col-span-2 flex items-center justify-between border-t border-hairline pt-2">
                         <dt className="text-muted">{t.modalSalary}</dt>
-                        <dd className="font-semibold text-navy-900 tabular-nums">
+                        <dd className="font-bold text-emerald-800 tabular-nums">
                           {loc.salaryExpectation}
                         </dd>
                       </div>
                     </dl>
 
-                    <div className="mt-5 flex flex-wrap items-center gap-1.5 sm:flex-nowrap sm:gap-2">
+                    <div className="mt-4 flex flex-wrap items-center gap-1.5 sm:flex-nowrap sm:gap-2">
                       <button
                         type="button"
                         onClick={() => onOpenCv(cv)}
-                        className="inline-flex min-h-[40px] min-w-[96px] flex-1 items-center justify-center rounded-lg border border-navy-900/20 bg-ivory px-2.5 text-[11px] font-semibold text-navy-900 transition-colors hover:border-navy-900 hover:bg-cream whitespace-nowrap sm:text-xs"
+                        className="inline-flex min-h-[38px] min-w-[84px] flex-1 items-center justify-center rounded-lg border border-emerald-700/25 bg-emerald-50/70 px-2 text-[11px] font-semibold text-emerald-800 transition-colors hover:border-emerald-700 hover:bg-emerald-50 whitespace-nowrap"
                       >
                         {t.viewFullCv}
                       </button>
@@ -756,10 +762,10 @@ export function AvailableCvsPage({
                             onToggleShortlist(cv.code);
                           }
                         }}
-                        className={`inline-flex min-h-[40px] min-w-[100px] flex-1 items-center justify-center gap-1.5 rounded-lg px-2.5 text-[11px] font-semibold transition-all whitespace-nowrap sm:text-xs ${
+                        className={`inline-flex min-h-[38px] min-w-[88px] flex-1 items-center justify-center gap-1 rounded-lg px-2 text-[11px] font-semibold transition-all whitespace-nowrap ${
                           saved
                             ? 'bg-gradient-to-b from-champagne-300 via-champagne-400 to-champagne-500 text-navy-950 shadow-sm hover:opacity-95'
-                            : 'bg-navy-900 text-white hover:bg-navy-800'
+                            : 'bg-emerald-700 text-white hover:bg-emerald-600'
                         }`}
                       >
                         {saved ? (
@@ -815,11 +821,12 @@ export function AvailableCvsPage({
             })}
           </div>
         ) : (
-          /* TAB 2: VIDEO SESSION WITH PHOTO THUMBNAILS & INTERVIEW BOOKING */
+          /* TAB 2: VIDEO SESSION WITH CRYSTAL-CLEAR HD THUMBNAILS */
           <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {filteredCvs.map((cv) => {
               const fallbackMedia = getCandidateMedia(cv.id);
-              const photoUrl = cv.photoUrl || fallbackMedia.photoUrl;
+              const passportFallback = cv.photoUrl || fallbackMedia.photoUrl;
+              const primaryHdPhoto = cv.fullBodyPhotoUrl || passportFallback;
               const videoDuration = cv.videoDuration || fallbackMedia.videoDuration;
               const videoTopic = isAr
                 ? cv.videoTopicAr || fallbackMedia.videoTopicAr
@@ -848,12 +855,17 @@ export function AvailableCvsPage({
                     aria-label={`${t.watchVideoIntro}: ${loc.name}`}
                   >
                     <img
-                      src={photoUrl}
+                      src={primaryHdPhoto}
                       alt={loc.name}
                       loading="lazy"
                       decoding="async"
                       referrerPolicy="no-referrer"
-                      className="h-full w-full object-cover object-[center_20%] opacity-90 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+                      onError={(e) => {
+                        if (e.currentTarget.src !== passportFallback) {
+                          e.currentTarget.src = passportFallback;
+                        }
+                      }}
+                      className="h-full w-full object-cover object-[center_12%] contrast-[1.03] saturate-[1.05] opacity-95 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
                     />
                     <div
                       className="absolute inset-0 bg-gradient-to-t from-navy-950/85 via-navy-950/20 to-transparent"
