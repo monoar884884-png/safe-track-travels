@@ -86,6 +86,25 @@ const NavOverlay = lazy(() =>
 const ShortlistDrawer = lazy(() =>
   import('./components/ShortlistDrawer').then((m) => ({ default: m.ShortlistDrawer }))
 );
+const ClientAuthModal = lazy(() =>
+  import('./components/ClientAuthModal').then((m) => ({ default: m.ClientAuthModal }))
+);
+import type { ClientSession } from './components/ClientAuthModal';
+
+function getInitialClientSession(): ClientSession | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem('st_client_session');
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<ClientSession>;
+    if (parsed?.clientId && parsed?.sessionToken && parsed?.email) {
+      return parsed as ClientSession;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
 
 function RouteFallback() {
   return (
@@ -94,6 +113,23 @@ function RouteFallback() {
         <Loader2 className="h-4 w-4 animate-spin text-champagne-600" aria-hidden="true" />
         <span>Loading...</span>
       </div>
+      {/* Quick Client ID Registration Modal (gates Add to Bag; viewing stays public!) */}
+      {clientAuthOpen && (
+        <Suspense fallback={null}>
+          <ClientAuthModal
+            open={clientAuthOpen}
+            lang={lang}
+            activeCountry={country}
+            pendingCvCode={pendingAddCode}
+            existingShortlist={shortlist}
+            onClose={() => {
+              setClientAuthOpen(false);
+              setPendingAddCode('');
+            }}
+            onAuthenticated={handleClientAuthenticated}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }
@@ -192,6 +228,9 @@ export default function App() {
 
   const [roleFilter, setRoleFilter] = useState<'ALL' | WorkerRole>('ALL');
   const [shortlist, setShortlist] = useState<string[]>(getInitialShortlist);
+  const [clientSession, setClientSession] = useState<ClientSession | null>(getInitialClientSession);
+  const [clientAuthOpen, setClientAuthOpen] = useState(false);
+  const [pendingAddCode, setPendingAddCode] = useState('');
 
   // Modals
   const [selectedCv, setSelectedCv] = useState<CandidateCV | null>(null);
@@ -481,20 +520,86 @@ export default function App() {
     }, delay);
   };
 
+  const syncClientBagToServer = useCallback(
+    async (codes: string[], sessionOverride?: ClientSession | null) => {
+      const sess = sessionOverride ?? clientSession;
+      if (!sess?.sessionToken) return;
+      try {
+        await fetch('/api/clients/bag', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-client-token': sess.sessionToken,
+          },
+          body: JSON.stringify({ shortlistedCodes: codes }),
+        });
+      } catch {
+        // Non-blocking sync
+      }
+    },
+    [clientSession]
+  );
+
   const handleToggleShortlist = (code: string) => {
+    const exists = shortlist.includes(code);
+    if (!exists && !clientSession) {
+      setPendingAddCode(code);
+      setClientAuthOpen(true);
+      return;
+    }
     setShortlist((prev) => {
-      const exists = prev.includes(code);
-      setToast({ code, added: !exists });
-      return exists ? prev.filter((item) => item !== code) : [...prev, code];
+      const next = prev.includes(code)
+        ? prev.filter((item) => item !== code)
+        : [...prev, code];
+      setToast({ code, added: !prev.includes(code) });
+      void syncClientBagToServer(next);
+      return next;
     });
   };
 
+  const handleClientAuthenticated = (session: ClientSession) => {
+    setClientSession(session);
+    try {
+      window.localStorage.setItem('st_client_session', JSON.stringify(session));
+    } catch {
+      // Ignore storage quota issues
+    }
+    setClientAuthOpen(false);
+    const codeToAdd = pendingAddCode;
+    setPendingAddCode('');
+    if (codeToAdd) {
+      setShortlist((prev) => {
+        const next = prev.includes(codeToAdd) ? prev : [...prev, codeToAdd];
+        setToast({ code: codeToAdd, added: true });
+        void syncClientBagToServer(next, session);
+        return next;
+      });
+    }
+  };
+
+  const handleSwitchClient = () => {
+    setClientSession(null);
+    try {
+      window.localStorage.removeItem('st_client_session');
+    } catch {
+      // Ignore
+    }
+    setBagOpen(false);
+    setPendingAddCode('');
+    setClientAuthOpen(true);
+  };
+
   const handleClearCountryShortlist = (codes: string[]) => {
-    setShortlist((prev) => prev.filter((code) => !codes.includes(code)));
+    setShortlist((prev) => {
+      const next = prev.filter((code) => !codes.includes(code));
+      void syncClientBagToServer(next);
+      return next;
+    });
   };
 
   const handleClearAllShortlist = () => {
     setShortlist([]);
+    void syncClientBagToServer([]);
   };
 
   const scrollToForm = (tab: InquiryTab, cvCode = '') => {
@@ -1959,6 +2064,8 @@ export default function App() {
             candidates={candidates}
             shortlist={shortlist}
             lang={lang}
+            clientSession={clientSession}
+            onSwitchClient={handleSwitchClient}
             onClose={() => setBagOpen(false)}
             onRemove={handleToggleShortlist}
             onClearAll={handleClearAllShortlist}
@@ -1974,6 +2081,23 @@ export default function App() {
             }}
             onSubmitAll={(codesCsv) => scrollToForm('employer', codesCsv)}
             onBrowseCvs={() => openAvailableCvs('cv')}
+          />
+        </Suspense>
+      )}
+      {/* Quick Client ID Registration Modal (gates Add to Bag; viewing stays public!) */}
+      {clientAuthOpen && (
+        <Suspense fallback={null}>
+          <ClientAuthModal
+            open={clientAuthOpen}
+            lang={lang}
+            activeCountry={country}
+            pendingCvCode={pendingAddCode}
+            existingShortlist={shortlist}
+            onClose={() => {
+              setClientAuthOpen(false);
+              setPendingAddCode('');
+            }}
+            onAuthenticated={handleClientAuthenticated}
           />
         </Suspense>
       )}

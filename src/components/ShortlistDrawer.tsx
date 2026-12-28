@@ -23,12 +23,15 @@ import {
 import { getCandidateLocalized } from '../data/bnCandidateContent';
 import { getCandidateMedia } from '../data/candidateMedia';
 import { FlagIcon } from './FlagIcon';
+import type { ClientSession } from './ClientAuthModal';
 
 interface ShortlistDrawerProps {
   open: boolean;
   candidates: CandidateCV[];
   shortlist: string[];
   lang: LangCode;
+  clientSession?: ClientSession | null;
+  onSwitchClient?: () => void;
   onClose: () => void;
   onRemove: (code: string) => void;
   onClearAll: () => void;
@@ -123,6 +126,8 @@ export function ShortlistDrawer({
   candidates,
   shortlist,
   lang,
+  clientSession,
+  onSwitchClient,
   onClose,
   onRemove,
   onClearAll,
@@ -175,6 +180,11 @@ export function ShortlistDrawer({
       : lang === 'bn'
         ? 'আসসালামু আলাইকুম সেফ ট্র্যাক ট্রাভেলস, আমি আমার সিলেকশন ব্যাগের নিচের প্রার্থীদের বিষয়ে জানতে ও ইন্টারভিউ শিডিউল করতে চাই:'
         : 'Hello Safe Track Travels, I would like details and video interviews for my selected candidates:',
+    ...(clientSession
+      ? [
+          `Client: ${clientSession.name} (${clientSession.clientId}) | ${clientSession.phone} | ${clientSession.email} | ${clientSession.countryName}`,
+        ]
+      : []),
     '',
     ...items.map((cv, idx) => {
       const loc = getCandidateLocalized(cv, lang);
@@ -235,6 +245,26 @@ export function ShortlistDrawer({
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
+
+        {/* Active Client ID Bar */}
+        {clientSession && (
+          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-emerald-700/15 bg-emerald-50/80 px-4 py-2 text-[11px] text-emerald-950">
+            <div className="min-w-0 truncate">
+              <strong className="font-semibold">{clientSession.name}</strong>{' '}
+              <span className="font-mono text-emerald-800">({clientSession.clientId})</span>{' '}
+              <span className="text-muted">· {clientSession.countryName}</span>
+            </div>
+            {onSwitchClient && (
+              <button
+                type="button"
+                onClick={onSwitchClient}
+                className="shrink-0 font-semibold text-emerald-800 underline underline-offset-2 hover:text-navy-900 whitespace-nowrap"
+              >
+                {isAr ? 'تبديل' : lang === 'bn' ? 'আইডি পরিবর্তন' : 'Switch'}
+              </button>
+            )}
+          </div>
+        )}
 
         {/* Body */}
         <div className="flex-1 overflow-y-auto bg-ivory px-4 py-4">

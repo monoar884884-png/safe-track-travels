@@ -79,6 +79,7 @@ import {
 import { downloadCsvFile } from '../lib/csvExport';
 import { BrandMark } from './BrandMark';
 import { FlagIcon } from './FlagIcon';
+import { AdminClientsTab } from './AdminClientsTab';
 import { AdminDeploymentsTab } from './AdminDeploymentsTab';
 import { AdminTastabitTab } from './AdminTastabitTab';
 import { CvModal } from './CvModal';
@@ -271,7 +272,7 @@ interface AdminPortalPageProps {
   onCatalogUpdated: () => Promise<void> | void;
 }
 
-type AdminTab = 'candidates' | 'deployments' | 'inquiries' | 'sync' | 'staff';
+type AdminTab = 'candidates' | 'deployments' | 'inquiries' | 'clients' | 'sync' | 'staff';
 
 function emptyCandidateForm(country: CountryCode = 'QA'): CandidatePayloadInput {
   return {
@@ -1423,6 +1424,18 @@ export function AdminPortalPage({
                 </button>
                 <button
                   type="button"
+                  onClick={() => setTab('clients')}
+                  className={`inline-flex min-h-[38px] items-center gap-2 rounded-md px-4 text-sm font-semibold transition-colors ${
+                    tab === 'clients'
+                      ? 'bg-emerald-700 text-white'
+                      : 'text-navy-900 hover:bg-ivory'
+                  }`}
+                >
+                  <Users className="h-4 w-4" aria-hidden="true" />
+                  <span>Client IDs</span>
+                </button>
+                <button
+                  type="button"
                   onClick={() => setTab('sync')}
                   className={`inline-flex min-h-[38px] items-center gap-2 rounded-md px-4 text-sm font-semibold transition-colors ${
                     tab === 'sync'
@@ -1463,6 +1476,15 @@ export function AdminPortalPage({
                 deployments={deployments}
                 onReload={loadAdminData}
                 onToast={showToast}
+                onError={setActionError}
+              />
+            )}
+
+            {/* TAB: REGISTERED CLIENTS / BAGS */}
+            {tab === 'clients' && (
+              <AdminClientsTab
+                inquiries={inquiries}
+                onNotice={showToast}
                 onError={setActionError}
               />
             )}

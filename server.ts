@@ -1183,6 +1183,283 @@ async function startServer() {
     }
   });
 
+  // Registered Visitor / Client ID Registry (persists in ./data/clients.json; mirrored to Firestore `inquiries`)
+  interface StoredClientInternal {
+    clientId: string;
+    name: string;
+    email: string;
+    phone: string;
+    countryCode: string;
+    countryName: string;
+    city: string;
+    ipAddress: string;
+    selectedDesk: string;
+    timezone: string;
+    shortlistedCodes: string[];
+    sessionTokenHash: string;
+    createdAt: string;
+    lastActiveAt: string;
+  }
+
+  const CLIENTS_FILE = path.resolve(process.cwd(), 'data', 'clients.json');
+  let clientsStore: StoredClientInternal[] = [];
+  try {
+    if (fs.existsSync(CLIENTS_FILE)) {
+      const parsed = JSON.parse(fs.readFileSync(CLIENTS_FILE, 'utf8'));
+      if (Array.isArray(parsed)) clientsStore = parsed;
+    }
+  } catch {
+    clientsStore = [];
+  }
+
+  function persistClientsStore(): void {
+    try {
+      const dir = path.dirname(CLIENTS_FILE);
+      if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(CLIENTS_FILE, JSON.stringify(clientsStore, null, 2), 'utf8');
+    } catch {
+      // Non-fatal in read-only filesystem; in-memory store stays active
+    }
+  }
+
+  function hashToken(raw: string): string {
+    return crypto.createHash('sha256').update(raw).digest('hex');
+  }
+
+  function countryNameFromCode(code: string): string {
+    const clean = code.trim().toUpperCase();
+    if (!/^[A-Z]{2}$/.test(clean)) return '';
+    try {
+      const dn = new Intl.DisplayNames(['en'], { type: 'region' });
+      return dn.of(clean) || clean;
+    } catch {
+      return clean;
+    }
+  }
+
+  function isPrivateOrLocalIp(ip: string): boolean {
+    const clean = ip.replace(/^::ffff:/, '').trim();
+    if (!clean || clean === '127.0.0.1' || clean === '::1' || clean === 'localhost') return true;
+    if (clean.startsWith('10.') || clean.startsWith('192.168.') || clean.startsWith('169.254.')) {
+      return true;
+    }
+    if (/^172\.(1[6-9]|2\d|3[01])\./.test(clean)) return true;
+    return false;
+  }
+
+  async function detectClientGeo(
+    req: Request,
+    fallbackDesk: string
+  ): Promise<{ ipAddress: string; countryCode: string; countryName: string; city: string }> {
+    const cfIp = String(req.headers['cf-connecting-ip'] || '').trim();
+    const fwd = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+    const ipAddress = cfIp || fwd || String(req.socket?.remoteAddress || '').trim();
+
+    const headerCountry = String(
+      req.headers['cf-ipcountry'] ||
+        req.headers['x-vercel-ip-country'] ||
+        req.headers['x-country-code'] ||
+        req.headers['x-geo-country'] ||
+        ''
+    )
+      .trim()
+      .toUpperCase();
+
+    if (/^[A-Z]{2}$/.test(headerCountry) && headerCountry !== 'XX' && headerCountry !== 'T1') {
+      return {
+        ipAddress,
+        countryCode: headerCountry,
+        countryName: countryNameFromCode(headerCountry),
+        city: String(req.headers['cf-ipcity'] || req.headers['x-vercel-ip-city'] || '').trim(),
+      };
+    }
+
+    if (ipAddress && !isPrivateOrLocalIp(ipAddress)) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 3000);
+      try {
+        const geoRes = await fetch(`https://ipwho.is/${encodeURIComponent(ipAddress.replace(/^::ffff:/, ''))}`, {
+          signal: controller.signal,
+        });
+        if (geoRes.ok) {
+          const geo = (await geoRes.json()) as {
+            success?: boolean;
+            country_code?: string;
+            country?: string;
+            city?: string;
+          };
+          if (geo?.success && geo.country_code) {
+            const cc = geo.country_code.toUpperCase();
+            return {
+              ipAddress,
+              countryCode: cc,
+              countryName: geo.country || countryNameFromCode(cc),
+              city: String(geo.city || '').trim(),
+            };
+          }
+        }
+      } catch {
+        // Fallback below
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    const deskCode = /^[A-Z]{2}$/.test(fallbackDesk) ? fallbackDesk : 'QA';
+    return {
+      ipAddress,
+      countryCode: deskCode,
+      countryName: countryNameFromCode(deskCode) || deskCode,
+      city: '',
+    };
+  }
+
+  function publicClientView(c: StoredClientInternal) {
+    return {
+      clientId: c.clientId,
+      name: c.name,
+      email: c.email,
+      phone: c.phone,
+      countryCode: c.countryCode,
+      countryName: c.countryName,
+      city: c.city,
+      selectedDesk: c.selectedDesk,
+      timezone: c.timezone,
+      shortlistedCodes: c.shortlistedCodes,
+      createdAt: c.createdAt,
+      lastActiveAt: c.lastActiveAt,
+    };
+  }
+
+  app.post('/api/clients/register', async (req: Request, res: Response) => {
+    const body = (req.body || {}) as Record<string, unknown>;
+    const name = String(body.name || '').trim().slice(0, 120);
+    const email = String(body.email || '').trim().toLowerCase().slice(0, 160);
+    const phone = String(body.phone || '').trim().slice(0, 32);
+    const selectedDesk = String(body.selectedDesk || 'QA').trim().toUpperCase().slice(0, 8);
+    const timezone = String(body.timezone || '').trim().slice(0, 64);
+    const rawBag = Array.isArray(body.shortlistedCodes) ? body.shortlistedCodes : [];
+    const shortlistedCodes = Array.from(
+      new Set(
+        rawBag
+          .filter((x): x is string => typeof x === 'string')
+          .map((x) => x.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 32))
+          .filter(Boolean)
+      )
+    ).slice(0, 50);
+
+    if (name.length < 2) {
+      res.status(400).json({ ok: false, error: 'Please enter your full name.' });
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      res.status(400).json({ ok: false, error: 'Please enter a valid email address.' });
+      return;
+    }
+    if (phone.replace(/\D/g, '').length < 7) {
+      res.status(400).json({ ok: false, error: 'Please enter a valid phone or WhatsApp number.' });
+      return;
+    }
+
+    const geo = await detectClientGeo(req, selectedDesk);
+    const now = new Date().toISOString();
+    const sessionToken = crypto.randomBytes(24).toString('hex');
+    const tokenHash = hashToken(sessionToken);
+
+    let existing = clientsStore.find((c) => c.email === email);
+    if (existing) {
+      existing.name = name;
+      existing.phone = phone;
+      existing.countryCode = geo.countryCode;
+      existing.countryName = geo.countryName;
+      existing.city = geo.city || existing.city;
+      existing.ipAddress = geo.ipAddress;
+      existing.selectedDesk = selectedDesk;
+      if (timezone) existing.timezone = timezone;
+      existing.shortlistedCodes = Array.from(
+        new Set([...existing.shortlistedCodes, ...shortlistedCodes])
+      ).slice(0, 50);
+      existing.sessionTokenHash = tokenHash;
+      existing.lastActiveAt = now;
+    } else {
+      const clientId = `CLT-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+      existing = {
+        clientId,
+        name,
+        email,
+        phone,
+        countryCode: geo.countryCode,
+        countryName: geo.countryName,
+        city: geo.city,
+        ipAddress: geo.ipAddress,
+        selectedDesk,
+        timezone,
+        shortlistedCodes,
+        sessionTokenHash: tokenHash,
+        createdAt: now,
+        lastActiveAt: now,
+      };
+      clientsStore.unshift(existing);
+      if (clientsStore.length > 2000) clientsStore = clientsStore.slice(0, 2000);
+    }
+
+    persistClientsStore();
+    res.status(201).json({
+      ok: true,
+      sessionToken,
+      client: publicClientView(existing),
+    });
+  });
+
+  app.post('/api/clients/bag', (req: Request, res: Response) => {
+    const token = String(req.headers['x-client-token'] || '').trim();
+    if (!token || token.length < 16) {
+      res.status(401).json({ ok: false, error: 'Missing client token.' });
+      return;
+    }
+    const providedBuf = Buffer.from(hashToken(token), 'hex');
+    const client = clientsStore.find((c) => {
+      if (!c.sessionTokenHash) return false;
+      const storedBuf = Buffer.from(c.sessionTokenHash, 'hex');
+      if (storedBuf.length !== providedBuf.length) return false;
+      return crypto.timingSafeEqual(storedBuf, providedBuf);
+    });
+    if (!client) {
+      res.status(401).json({ ok: false, error: 'Invalid client session.' });
+      return;
+    }
+    const rawBag = Array.isArray(req.body?.shortlistedCodes) ? req.body.shortlistedCodes : [];
+    client.shortlistedCodes = Array.from(
+      new Set(
+        rawBag
+          .filter((x: unknown): x is string => typeof x === 'string')
+          .map((x: string) => x.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 32))
+          .filter(Boolean)
+      )
+    ).slice(0, 50);
+    client.lastActiveAt = new Date().toISOString();
+    persistClientsStore();
+    res.json({ ok: true, shortlistedCodes: client.shortlistedCodes });
+  });
+
+  app.get('/api/admin/clients', requireAdmin, (_req: AuthedRequest, res: Response) => {
+    res.setHeader('Cache-Control', 'no-store, max-age=0');
+    const sorted = [...clientsStore]
+      .sort((a, b) => new Date(b.lastActiveAt).getTime() - new Date(a.lastActiveAt).getTime())
+      .map(publicClientView);
+    res.json({ ok: true, clients: sorted });
+  });
+
+  app.delete('/api/admin/clients/:clientId', requireAdmin, (req: AuthedRequest, res: Response) => {
+    const id = String(req.params.clientId || '').trim().toUpperCase();
+    const before = clientsStore.length;
+    clientsStore = clientsStore.filter((c) => c.clientId.toUpperCase() !== id);
+    if (clientsStore.length !== before) {
+      persistClientsStore();
+    }
+    res.json({ ok: true, deleted: before - clientsStore.length });
+  });
+
   // Unknown API route returns JSON 404 instead of SPA HTML
   app.use('/api', (_req: Request, res: Response) => {
     res.status(404).json({ error: 'API route not found.' });
