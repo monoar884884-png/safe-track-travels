@@ -164,9 +164,9 @@ export const UI_COPY: Record<LangCode, UiCopy> = {
       'Already selected a candidate? Enter the reference code issued by our Dhaka desk to view medical, visa, and flight progress.',
     homeTrackBtn: 'Open Live Tracker',
     aboutTitle: 'About Safe Track Travels',
-    dropcapText: 'R',
+    dropcapText: '',
     aboutBody1:
-      'eliable placement begins with honest alignment. Before any profile enters our Qatar, Saudi Arabia, Kuwait, or Jordan catalog, our Dhaka team interviews each candidate face to face.',
+      'Reliable placement begins with honest alignment. Before any profile enters our Qatar, Saudi Arabia, Kuwait, or Jordan catalog, our Dhaka team interviews each candidate face to face.',
     aboutBody2:
       'Operating as an associate desk under PV Overseas Pvt Ltd (Govt. Approved RL: 2875), we coordinate medical screening, training certification, embassy documentation, and flight dispatch transparently.',
     aboutBody3:
@@ -298,9 +298,9 @@ export const UI_COPY: Record<LangCode, UiCopy> = {
     homeTrackDesc: 'اخترت مرشحة بالفعل؟ أدخل الرقم المرجعي لمتابعة الفحص الطبي والتأشيرة والتذكرة.',
     homeTrackBtn: 'فتح التتبع المباشر',
     aboutTitle: 'عن سيف تراك ترافلز',
-    dropcapText: 'ي',
+    dropcapText: '',
     aboutBody1:
-      'بدأ التوظيف الناجح بمطابقة دقيقة وصادقة. يجري فريقنا في دكا مقابلة شخصية مباشرة مع كل مرشحة قبل إدراج ملفها.',
+      'يبدأ التوظيف الناجح بمطابقة دقيقة وصادقة. يجري فريقنا في دكا مقابلة شخصية مباشرة مع كل مرشحة قبل إدراج ملفها.',
     aboutBody2:
       'نعمل كمكتب شريك معتمد تحت ترخيص PV Overseas Pvt Ltd (RL: 2875) لإدارة الفحوصات الطبية والتوثيق وتصريح السفر.',
     aboutBody3:
@@ -434,9 +434,9 @@ export const UI_COPY: Record<LangCode, UiCopy> = {
       'ইতিমধ্যে কোনো প্রার্থী নির্বাচন করেছেন? ঢাকা ডেস্ক থেকে দেওয়া রেফারেন্স কোড লিখে মেডিকেল, ভিসা ও টিকেটের অগ্রগতি দেখুন।',
     homeTrackBtn: 'লাইভ ট্র্যাকার খুলুন',
     aboutTitle: 'সেফ ট্র্যাক ট্রাভেলস সম্পর্কে',
-    dropcapText: 'প্র',
+    dropcapText: '',
     aboutBody1:
-      'ত্যাশা ও বাস্তবতার মিল থাকলেই সঠিক নিয়োগ হয়। কাতার, সৌদি আরব, কুয়েত বা জর্ডানের তালিকায় তোলার আগে আমাদের ঢাকা টিম প্রতিটি প্রার্থীর মুখোমুখি সাক্ষাৎকার নেয়।',
+      'প্রত্যাশা ও বাস্তবতার মিল থাকলেই সঠিক নিয়োগ হয়। কাতার, সৌদি আরব, কুয়েত বা জর্ডানের তালিকায় তোলার আগে আমাদের ঢাকা টিম প্রতিটি প্রার্থীর মুখোমুখি সাক্ষাৎকার নেয়।',
     aboutBody2:
       'পিভি ওভারসিজ প্রাঃ লিঃ (RL: 2875) এর অনুমোদিত অ্যাসোসিয়েট ডেস্ক হিসেবে আমরা মেডিকেল, প্রশিক্ষণ, দূতাবাস ডকুমেন্ট ও বিএমইটি ক্লিয়ারেন্স স্বচ্ছভাবে পরিচালনা করি।',
     aboutBody3:

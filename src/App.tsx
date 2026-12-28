@@ -438,7 +438,7 @@ export default function App() {
     syncUrlParams(view, country);
 
     if (!sectionId) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'auto' });
       return;
     }
 
@@ -1349,36 +1349,35 @@ export default function App() {
             {/* 5-Step Process Grid */}
             <section id="process" className="royal-banner py-20 text-white sm:py-24">
               <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8">
-                <Reveal>
-                  <div className="max-w-2xl">
-                    <h2 className="text-3xl font-semibold text-white sm:text-4xl">
-                      {t.processTitle}
-                    </h2>
-                    <p className="mt-3 text-[15px] leading-relaxed text-white/80">
-                      {t.processSubtitle}
-                    </p>
-                  </div>
-                </Reveal>
+                <div className="max-w-2xl">
+                  <h2 className="text-3xl font-semibold text-white sm:text-4xl">
+                    {t.processTitle}
+                  </h2>
+                  <p className="mt-3 text-[15px] leading-relaxed text-white/80">
+                    {t.processSubtitle}
+                  </p>
+                </div>
 
                 <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-5">
-                  {PROCESS_STEPS.map((item, idx) => (
-                    <Reveal key={item.step} delay={idx * 80}>
-                      <div className="flex h-full flex-col rounded-xl border border-champagne-400/30 bg-white/[0.06] p-5 backdrop-blur-sm transition-colors hover:border-champagne-300/70">
-                        <span className="font-serif-editorial text-3xl font-semibold text-champagne-300 tabular-nums">
-                          {item.step}
-                        </span>
-                        <h3 className="mt-3 text-xl font-semibold text-white">
-                          {isAr ? item.titleAr : isBn ? PROCESS_STEPS_BN[item.step]?.title ?? item.title : item.title}
-                        </h3>
-                        <p className="mt-2 text-sm leading-relaxed text-white/75">
-                          {isAr
-                            ? item.descriptionAr
-                            : isBn
-                              ? PROCESS_STEPS_BN[item.step]?.description ?? item.description
-                              : item.description}
-                        </p>
-                      </div>
-                    </Reveal>
+                  {PROCESS_STEPS.map((item) => (
+                    <div
+                      key={item.step}
+                      className="flex h-full flex-col rounded-xl border border-champagne-400/35 bg-white/[0.08] p-5 backdrop-blur-sm transition-colors hover:border-champagne-300/80"
+                    >
+                      <span className="font-serif-editorial text-3xl font-semibold text-champagne-300 tabular-nums">
+                        {item.step}
+                      </span>
+                      <h3 className="mt-3 text-xl font-semibold text-white">
+                        {isAr ? item.titleAr : isBn ? PROCESS_STEPS_BN[item.step]?.title ?? item.title : item.title}
+                      </h3>
+                      <p className="mt-2 text-sm leading-relaxed text-white/80">
+                        {isAr
+                          ? item.descriptionAr
+                          : isBn
+                            ? PROCESS_STEPS_BN[item.step]?.description ?? item.description
+                            : item.description}
+                      </p>
+                    </div>
                   ))}
                 </div>
               </div>
@@ -1703,14 +1702,16 @@ export default function App() {
       {/* Executive Gulf Royal Luxury Footer */}
       <footer className="border-t border-champagne-400/25 bg-gradient-to-br from-[#041126] via-navy-950 to-[#063830] py-14 text-white">
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
-          <div className="flex flex-col items-start justify-between gap-8 border-b border-white/15 pb-9 md:flex-row md:items-center">
-            <BrandMark
-              name={t.brandName}
-              variant="dark"
-              size="md"
-              plaque
-              subtitle="PV Overseas Pvt Ltd · Govt. Approved RL: 2875"
-            />
+          <div className="flex flex-col items-start justify-between gap-8 border-b border-white/15 pb-9 lg:flex-row lg:items-center lg:gap-12">
+            <div className="shrink-0">
+              <BrandMark
+                name={t.brandName}
+                variant="dark"
+                size="md"
+                plaque
+                subtitle="PV Overseas Pvt Ltd · Govt. Approved RL: 2875"
+              />
+            </div>
 
             <nav
               className="flex flex-wrap items-center gap-x-6 gap-y-2.5 text-sm text-white/75"
