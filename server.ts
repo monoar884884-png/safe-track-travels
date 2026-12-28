@@ -979,6 +979,151 @@ async function startServer() {
     res.status(404).end();
   });
 
+  // 5b. Public read-only live pass-through from acc.tastabit.com (zero manual sync required)
+  const LIVE_CACHE_TTL_MS = 2000;
+  let liveCache: { at: number; fetchedAt: string; events: NormalizedTastabitEvent[] } | null = null;
+  let liveInFlight: Promise<{ fetchedAt: string; events: NormalizedTastabitEvent[] }> | null = null;
+
+  async function fetchLiveTastabitEvents(): Promise<{
+    fetchedAt: string;
+    events: NormalizedTastabitEvent[];
+  }> {
+    if (liveCache && Date.now() - liveCache.at < LIVE_CACHE_TTL_MS) {
+      return { fetchedAt: liveCache.fetchedAt, events: liveCache.events };
+    }
+    if (liveInFlight) {
+      return liveInFlight;
+    }
+
+    const urlCheck = resolveTastabitPullUrl();
+    if (!urlCheck.ok) {
+      throw Object.assign(new Error(urlCheck.error), { statusCode: 503 });
+    }
+    const apiKey = (process.env.TASTABIT_API_KEY || '').trim();
+    if (!apiKey) {
+      throw Object.assign(new Error('TASTABIT_API_KEY is not configured in server secrets.'), {
+        statusCode: 503,
+      });
+    }
+
+    liveInFlight = (async () => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 10000);
+      try {
+        const response = await fetch(urlCheck.url.toString(), {
+          method: 'GET',
+          redirect: 'error',
+          signal: controller.signal,
+          headers: {
+            Accept: 'application/json',
+            Authorization: `Bearer ${apiKey}`,
+            'x-api-key': apiKey,
+          },
+        });
+        if (!response.ok) {
+          throw Object.assign(
+            new Error(`acc.tastabit.com API returned HTTP ${response.status}.`),
+            { statusCode: 502 }
+          );
+        }
+        const rawJson = (await response.json()) as unknown;
+        let items: unknown[] = [];
+        if (Array.isArray(rawJson)) {
+          items = rawJson;
+        } else if (rawJson && typeof rawJson === 'object') {
+          const obj = rawJson as Record<string, unknown>;
+          if (Array.isArray(obj.passengers)) items = obj.passengers;
+          else if (Array.isArray(obj.data)) items = obj.data;
+          else if (Array.isArray(obj.items)) items = obj.items;
+        }
+
+        const events: NormalizedTastabitEvent[] = [];
+        for (const item of items.slice(0, 200)) {
+          const built = buildSyncEventFromRaw(item, 'passenger.upsert', 'pull');
+          if (built.ok) {
+            events.push(built.event);
+          }
+        }
+        const fetchedAt = new Date().toISOString();
+        liveCache = { at: Date.now(), fetchedAt, events };
+        return { fetchedAt, events };
+      } finally {
+        clearTimeout(timer);
+        liveInFlight = null;
+      }
+    })();
+
+    return liveInFlight;
+  }
+
+  app.get('/api/live/candidates', async (_req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-store, max-age=0');
+    try {
+      const { fetchedAt, events } = await fetchLiveTastabitEvents();
+      const candidates = events
+        .map((ev) => ev.candidate)
+        .filter(
+          (c): c is NonNullable<typeof c> => c !== undefined && c !== null && c.published === true
+        );
+      res.json({
+        ok: true,
+        source: 'acc.tastabit.com',
+        fetchedAt,
+        count: candidates.length,
+        candidates,
+      });
+    } catch (err) {
+      const statusCode =
+        err && typeof err === 'object' && 'statusCode' in err && typeof err.statusCode === 'number'
+          ? err.statusCode
+          : 502;
+      res.status(statusCode).json({
+        ok: false,
+        error: err instanceof Error ? err.message : 'Could not load live candidates.',
+      });
+    }
+  });
+
+  app.get('/api/live/track/:code', async (req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-store, max-age=0');
+    const rawCode = String(req.params.code || '')
+      .trim()
+      .toUpperCase()
+      .replace(/[^A-Z0-9_-]/g, '');
+    if (rawCode.length < 2) {
+      res.status(400).json({ ok: false, error: 'Invalid tracking code.' });
+      return;
+    }
+    try {
+      const { fetchedAt, events } = await fetchLiveTastabitEvents();
+      const match = events.find((ev) => {
+        const tc = (ev.deployment?.trackingCode || '').trim().toUpperCase();
+        const cc = (ev.deployment?.candidateCode || '').trim().toUpperCase();
+        const ec = (ev.code || '').trim().toUpperCase();
+        return tc === rawCode || cc === rawCode || ec === rawCode;
+      });
+      if (!match?.deployment) {
+        res.status(404).json({ ok: false, error: 'Tracking code not found.' });
+        return;
+      }
+      res.json({
+        ok: true,
+        source: 'acc.tastabit.com',
+        fetchedAt,
+        deployment: match.deployment,
+      });
+    } catch (err) {
+      const statusCode =
+        err && typeof err === 'object' && 'statusCode' in err && typeof err.statusCode === 'number'
+          ? err.statusCode
+          : 502;
+      res.status(statusCode).json({
+        ok: false,
+        error: err instanceof Error ? err.message : 'Could not load live tracking record.',
+      });
+    }
+  });
+
   // Unknown API route returns JSON 404 instead of SPA HTML
   app.use('/api', (_req: Request, res: Response) => {
     res.status(404).json({ error: 'API route not found.' });

@@ -184,8 +184,8 @@ export default function App() {
   const [showBackTop, setShowBackTop] = useState(false);
   const [toast, setToast] = useState<{ code: string; added: boolean } | null>(null);
 
-  // Live candidates from Firestore (fallback to static catalog until seeded)
-  const [candidates, setCandidates] = useState<CandidateCV[]>(CANDIDATE_CVS);
+  // Live candidates from acc.tastabit.com (real-time via /api/live/candidates; Firestore fallback)
+  const [candidates, setCandidates] = useState<CandidateCV[]>([]);
 
   const [roleFilter, setRoleFilter] = useState<'ALL' | WorkerRole>('ALL');
   const [shortlist, setShortlist] = useState<string[]>(getInitialShortlist);
@@ -213,6 +213,21 @@ export default function App() {
 
   const refreshCandidates = useCallback(async () => {
     try {
+      const liveRes = await fetch('/api/live/candidates', { cache: 'no-store' });
+      if (liveRes.ok) {
+        const payload = (await liveRes.json()) as {
+          ok?: boolean;
+          candidates?: CandidateCV[];
+        };
+        if (payload?.ok && Array.isArray(payload.candidates)) {
+          setCandidates(payload.candidates);
+          return;
+        }
+      }
+    } catch {
+      // Fall back to Firestore below if live bridge is momentarily unreachable
+    }
+    try {
       const { fetchPublishedCandidates } = await import('./lib/firestoreService');
       const dbRows = await fetchPublishedCandidates();
       if (dbRows.length > 0) {
@@ -226,20 +241,24 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (pageView !== 'home') {
-      void refreshCandidates();
-      return;
-    }
-    const win = window as Window & {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
+    void refreshCandidates();
+    const onFocusOrVisible = () => {
+      if (document.visibilityState === 'visible') {
+        void refreshCandidates();
+      }
     };
-    if (typeof win.requestIdleCallback === 'function') {
-      const id = win.requestIdleCallback(() => void refreshCandidates(), { timeout: 2200 });
-      return () => win.cancelIdleCallback?.(id);
-    }
-    const timer = window.setTimeout(() => void refreshCandidates(), 1200);
-    return () => window.clearTimeout(timer);
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        void refreshCandidates();
+      }
+    }, 5000);
+    window.addEventListener('focus', onFocusOrVisible);
+    document.addEventListener('visibilitychange', onFocusOrVisible);
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener('focus', onFocusOrVisible);
+      document.removeEventListener('visibilitychange', onFocusOrVisible);
+    };
   }, [pageView, refreshCandidates]);
 
   useEffect(() => {

@@ -279,24 +279,59 @@ export function DeploymentTrackerPage({
   const BackIcon = isAr ? ArrowRight : ArrowLeft;
 
   const runLookup = useCallback(
-    async (raw: string) => {
+    async (raw: string, silent = false) => {
       const normalized = normalizeTrackingCode(raw);
-      setErrorMsg('');
-      setNotFound(false);
-      setCopiedLink(false);
+      if (!silent) {
+        setErrorMsg('');
+        setNotFound(false);
+        setCopiedLink(false);
+      }
 
       if (normalized.length < 4) {
-        setRecord(null);
-        setSearchedCode('');
-        setErrorMsg(tc.invalidCode);
+        if (!silent) {
+          setRecord(null);
+          setSearchedCode('');
+          setErrorMsg(tc.invalidCode);
+        }
         return;
       }
 
-      setLoading(true);
-      setSearchedCode(normalized);
-      onSyncCodeUrl?.(normalized);
+      if (!silent) {
+        setLoading(true);
+        setSearchedCode(normalized);
+        onSyncCodeUrl?.(normalized);
+      }
 
       try {
+        // 1. Live lookup directly from acc.tastabit.com via /api/live/track/:code
+        try {
+          const liveRes = await fetch(`/api/live/track/${encodeURIComponent(normalized)}`, {
+            cache: 'no-store',
+          });
+          if (liveRes.ok) {
+            const payload = (await liveRes.json()) as {
+              ok?: boolean;
+              fetchedAt?: string;
+              deployment?: StoredDeployment;
+            };
+            if (payload?.ok && payload.deployment) {
+              const updatedDate = payload.fetchedAt ? new Date(payload.fetchedAt) : new Date();
+              setRecord({
+                ...payload.deployment,
+                updatedAt: {
+                  toDate: () => updatedDate,
+                } as unknown as StoredDeployment['updatedAt'],
+              });
+              setNotFound(false);
+              setErrorMsg('');
+              return;
+            }
+          }
+        } catch {
+          // Fall back to Firestore below if live bridge is momentarily unreachable
+        }
+
+        // 2. Fallback lookup in Firestore (covers manually added non-Tastabit records)
         const result = await lookupDeploymentByCode(normalized);
         if (!result) {
           setRecord(null);
@@ -305,10 +340,14 @@ export function DeploymentTrackerPage({
           setRecord(result);
         }
       } catch {
-        setRecord(null);
-        setErrorMsg(tc.lookupError);
+        if (!silent) {
+          setRecord(null);
+          setErrorMsg(tc.lookupError);
+        }
       } finally {
-        setLoading(false);
+        if (!silent) {
+          setLoading(false);
+        }
       }
     },
     [tc.invalidCode, tc.lookupError, onSyncCodeUrl]
@@ -322,6 +361,27 @@ export function DeploymentTrackerPage({
     // Run only when initialCode prop arrives
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialCode]);
+
+  useEffect(() => {
+    if (!searchedCode || searchedCode.length < 4) return;
+    const onFocusOrVisible = () => {
+      if (document.visibilityState === 'visible') {
+        void runLookup(searchedCode, true);
+      }
+    };
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        void runLookup(searchedCode, true);
+      }
+    }, 5000);
+    window.addEventListener('focus', onFocusOrVisible);
+    document.addEventListener('visibilitychange', onFocusOrVisible);
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener('focus', onFocusOrVisible);
+      document.removeEventListener('visibilitychange', onFocusOrVisible);
+    };
+  }, [searchedCode, runLookup]);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
