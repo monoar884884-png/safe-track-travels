@@ -113,23 +113,6 @@ function RouteFallback() {
         <Loader2 className="h-4 w-4 animate-spin text-champagne-600" aria-hidden="true" />
         <span>Loading...</span>
       </div>
-      {/* Quick Client ID Registration Modal (gates Add to Bag; viewing stays public!) */}
-      {clientAuthOpen && (
-        <Suspense fallback={null}>
-          <ClientAuthModal
-            open={clientAuthOpen}
-            lang={lang}
-            activeCountry={country}
-            pendingCvCode={pendingAddCode}
-            existingShortlist={shortlist}
-            onClose={() => {
-              setClientAuthOpen(false);
-              setPendingAddCode('');
-            }}
-            onAuthenticated={handleClientAuthenticated}
-          />
-        </Suspense>
-      )}
     </div>
   );
 }
