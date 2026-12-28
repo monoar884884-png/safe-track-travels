@@ -745,75 +745,80 @@ export function AvailableCvsPage({
                       </div>
                     </dl>
 
-                    <div className="mt-4 flex flex-wrap items-center gap-1.5 sm:flex-nowrap sm:gap-2">
-                      <button
-                        type="button"
-                        onClick={() => onOpenCv(cv)}
-                        className="inline-flex min-h-[38px] min-w-[84px] flex-1 items-center justify-center rounded-lg border border-emerald-700/25 bg-emerald-50/70 px-2 text-[11px] font-semibold text-emerald-800 transition-colors hover:border-emerald-700 hover:bg-emerald-50 whitespace-nowrap"
-                      >
-                        {t.viewFullCv}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (saved) {
-                            onOpenDrawer?.();
-                          } else {
-                            onToggleShortlist(cv.code);
-                          }
-                        }}
-                        className={`inline-flex min-h-[38px] min-w-[88px] flex-1 items-center justify-center gap-1 rounded-lg px-2 text-[11px] font-semibold transition-all whitespace-nowrap ${
-                          saved
-                            ? 'bg-gradient-to-b from-champagne-300 via-champagne-400 to-champagne-500 text-navy-950 shadow-sm hover:opacity-95'
-                            : 'bg-emerald-700 text-white hover:bg-emerald-600'
-                        }`}
-                      >
-                        {saved ? (
-                          <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        ) : (
-                          <BriefcaseBusiness className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        )}
-                        <span>
-                          {saved
-                            ? isAr
-                              ? 'في القائمة'
-                              : lang === 'bn'
-                                ? 'ব্যাগে আছে'
-                                : 'In Bag'
-                            : isAr
-                              ? 'أضف للقائمة'
-                              : lang === 'bn'
-                                ? 'ব্যাগে যোগ'
-                                : 'Add to Bag'}
-                        </span>
-                      </button>
-                      <a
-                        href={buildCandidateWaUrl(cv, loc.name, roleText, false)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={isAr ? 'واتساب المكتب' : lang === 'bn' ? 'সরাসরি হোয়াটসঅ্যাপ' : 'Direct Office WhatsApp'}
-                        title={isAr ? 'واتساب المكتب' : lang === 'bn' ? 'সরাসরি অফিসের হোয়াটসঅ্যাপ' : 'Direct Office WhatsApp'}
-                        className="inline-flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-lg border border-[#128C7E]/30 bg-[#128C7E]/10 text-[#128C7E] transition-colors hover:bg-[#128C7E] hover:text-white"
-                      >
-                        <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                      </a>
-                      <button
-                        type="button"
-                        onClick={() => void handleCopyShareLink(cv)}
-                        aria-label={copiedCode === cv.code ? t.linkCopied : t.copyShareLink}
-                        title={copiedCode === cv.code ? t.linkCopied : t.copyShareLink}
-                        className={`inline-flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-lg border transition-colors ${
-                          copiedCode === cv.code
-                            ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
-                            : 'border-hairline bg-ivory text-navy-900 hover:border-navy-900 hover:bg-cream'
-                        }`}
-                      >
-                        {copiedCode === cv.code ? (
-                          <Check className="h-4 w-4" aria-hidden="true" />
-                        ) : (
-                          <Share2 className="h-4 w-4" aria-hidden="true" />
-                        )}
-                      </button>
+                    <div className="mt-4 flex flex-col gap-2">
+                      <div className="grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          onClick={() => onOpenCv(cv)}
+                          className="inline-flex min-h-[38px] items-center justify-center rounded-lg border border-emerald-700/25 bg-emerald-50/70 px-2 text-[11px] font-semibold text-emerald-800 transition-colors hover:border-emerald-700 hover:bg-emerald-50 whitespace-nowrap"
+                        >
+                          {t.viewFullCv}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (saved) {
+                              onOpenDrawer?.();
+                            } else {
+                              onToggleShortlist(cv.code);
+                            }
+                          }}
+                          className={`inline-flex min-h-[38px] items-center justify-center gap-1 rounded-lg px-2 text-[11px] font-semibold transition-all whitespace-nowrap ${
+                            saved
+                              ? 'bg-gradient-to-b from-champagne-300 via-champagne-400 to-champagne-500 text-navy-950 shadow-sm hover:opacity-95'
+                              : 'bg-emerald-700 text-white hover:bg-emerald-600'
+                          }`}
+                        >
+                          {saved ? (
+                            <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          ) : (
+                            <BriefcaseBusiness className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          )}
+                          <span>
+                            {saved
+                              ? isAr
+                                ? 'في القائمة'
+                                : lang === 'bn'
+                                  ? 'ব্যাগে আছে'
+                                  : 'In Bag'
+                              : isAr
+                                ? 'أضف للقائمة'
+                                : lang === 'bn'
+                                  ? 'ব্যাগে যোগ'
+                                  : 'Add to Bag'}
+                          </span>
+                        </button>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <a
+                          href={buildCandidateWaUrl(cv, loc.name, roleText, false)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={isAr ? 'واتساب المكتب' : lang === 'bn' ? 'সরাসরি হোয়াটসঅ্যাপ' : 'Direct Office WhatsApp'}
+                          title={isAr ? 'واتساب المكتب' : lang === 'bn' ? 'সরাসরি অফিসের হোয়াটসঅ্যাপ' : 'Direct Office WhatsApp'}
+                          className="inline-flex h-[36px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#128C7E]/30 bg-[#128C7E]/10 px-2.5 text-[11px] font-semibold text-[#0d6e63] transition-colors hover:bg-[#128C7E] hover:text-white whitespace-nowrap"
+                        >
+                          <MessageCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span>{isAr ? 'واتساب' : lang === 'bn' ? 'হোয়াটসঅ্যাপ' : 'WhatsApp'}</span>
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => void handleCopyShareLink(cv)}
+                          aria-label={copiedCode === cv.code ? t.linkCopied : t.copyShareLink}
+                          title={copiedCode === cv.code ? t.linkCopied : t.copyShareLink}
+                          className={`inline-flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-lg border transition-colors ${
+                            copiedCode === cv.code
+                              ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                              : 'border-hairline bg-ivory text-navy-900 hover:border-navy-900 hover:bg-cream'
+                          }`}
+                        >
+                          {copiedCode === cv.code ? (
+                            <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                          ) : (
+                            <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          )}
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </article>
@@ -932,41 +937,43 @@ export function AvailableCvsPage({
                       {loc.languages.join(' · ')}
                     </p>
 
-                    <div className="mt-5 flex flex-wrap items-center gap-1.5 sm:flex-nowrap sm:gap-2">
+                    <div className="mt-5 flex flex-col gap-2">
                       <button
                         type="button"
                         onClick={() => onOpenVideo(cv)}
-                        className="inline-flex min-h-[40px] min-w-[100px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-navy-900/20 bg-ivory px-2.5 text-[11px] font-semibold text-navy-900 transition-colors hover:border-navy-900 hover:bg-cream whitespace-nowrap sm:text-xs"
+                        className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-lg border border-emerald-700/25 bg-emerald-50/70 px-3 text-xs font-semibold text-emerald-800 transition-colors hover:border-emerald-700 hover:bg-emerald-50 whitespace-nowrap"
                       >
-                        <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-                        {t.watchVideoIntro}
+                        <Play className="h-3.5 w-3.5 fill-current shrink-0" aria-hidden="true" />
+                        <span>{t.watchVideoIntro}</span>
                       </button>
-                      <a
-                        href={buildCandidateWaUrl(cv, loc.name, roleText, true)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-[40px] min-w-[108px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#128C7E] px-2.5 text-[11px] font-semibold text-white transition-opacity hover:opacity-95 whitespace-nowrap sm:text-xs"
-                      >
-                        <MessageCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        {t.bookLiveSession}
-                      </a>
-                      <button
-                        type="button"
-                        onClick={() => void handleCopyShareLink(cv)}
-                        aria-label={copiedCode === cv.code ? t.linkCopied : t.copyShareLink}
-                        title={copiedCode === cv.code ? t.linkCopied : t.copyShareLink}
-                        className={`inline-flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-lg border transition-colors ${
-                          copiedCode === cv.code
-                            ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
-                            : 'border-hairline bg-ivory text-navy-900 hover:border-navy-900 hover:bg-cream'
-                        }`}
-                      >
-                        {copiedCode === cv.code ? (
-                          <Check className="h-4 w-4" aria-hidden="true" />
-                        ) : (
-                          <Share2 className="h-4 w-4" aria-hidden="true" />
-                        )}
-                      </button>
+                      <div className="flex items-center gap-2">
+                        <a
+                          href={buildCandidateWaUrl(cv, loc.name, roleText, true)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#128C7E] px-3 text-xs font-semibold text-white transition-opacity hover:opacity-95 whitespace-nowrap"
+                        >
+                          <MessageCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span>{t.bookLiveSession}</span>
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => void handleCopyShareLink(cv)}
+                          aria-label={copiedCode === cv.code ? t.linkCopied : t.copyShareLink}
+                          title={copiedCode === cv.code ? t.linkCopied : t.copyShareLink}
+                          className={`inline-flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-lg border transition-colors ${
+                            copiedCode === cv.code
+                              ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                              : 'border-hairline bg-ivory text-navy-900 hover:border-navy-900 hover:bg-cream'
+                          }`}
+                        >
+                          {copiedCode === cv.code ? (
+                            <Check className="h-4 w-4" aria-hidden="true" />
+                          ) : (
+                            <Share2 className="h-4 w-4" aria-hidden="true" />
+                          )}
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </article>
