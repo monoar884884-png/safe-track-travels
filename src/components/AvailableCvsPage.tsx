@@ -619,12 +619,12 @@ export function AvailableCvsPage({
             </div>
           </div>
         ) : activeTab === 'cv' ? (
-          /* TAB 1: CV FORMAT WITH CRYSTAL-CLEAR HD PORTRAITS */
+          /* TAB 1: CV FORMAT WITH CRYSTAL-CLEAR STUDIO PASSPORT PORTRAITS */
           <div ref={gridRef} className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {filteredCvs.map((cv) => {
               const fallbackMedia = getCandidateMedia(cv.id);
-              const passportFallback = cv.photoUrl || fallbackMedia.photoUrl;
-              const primaryHdPhoto = cv.fullBodyPhotoUrl || passportFallback;
+              const backupPhoto = cv.fullBodyPhotoUrl || fallbackMedia.photoUrl;
+              const passportPhoto = cv.photoUrl || backupPhoto;
               const saved = shortlist.includes(cv.code);
               const roleText = pickRoleLabel(cv.role, lang);
               const statusText = pickStatusLabel(cv.status, lang);
@@ -637,74 +637,80 @@ export function AvailableCvsPage({
                 <article
                   key={cv.id}
                   data-cv-card-id={cv.id}
-                  className={`cv-card-zoom group flex flex-col overflow-hidden rounded-2xl border border-hairline bg-white shadow-[0_14px_34px_-18px_rgba(5,21,46,0.22)] transition-all duration-300 hover:-translate-y-1 hover:border-champagne-400/60 hover:shadow-[0_24px_48px_-20px_rgba(14,124,107,0.3)] ${
+                  className={`cv-card-zoom group flex flex-col overflow-hidden rounded-2xl border border-hairline bg-white shadow-[0_14px_34px_-18px_rgba(5,21,46,0.22)] transition-all duration-300 hover:-translate-y-1 hover:border-champagne-400/70 hover:shadow-[0_24px_48px_-20px_rgba(14,124,107,0.28)] ${
                     isFocused ? 'cv-card-focus' : ''
                   }`}
                 >
-                  {/* Crystal-Clear HD Portrait Frame (aspect 3:4 matches 832x1176 native ratio) */}
-                  <div className="relative aspect-[3/4] w-full overflow-hidden bg-gradient-to-b from-[#f7f2e8] to-[#ebe2cf]">
+                  {/* Royal Studio Passport Header (keeps native passport resolution razor-sharp!) */}
+                  <div className="relative bg-gradient-to-b from-ivory to-white pb-3">
+                    <div className={`desk-theme-${cv.country} h-[96px] w-full px-3 pt-2.5`}>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-navy-950/35 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm tabular-nums">
+                          <FlagIcon code={cv.country} className="h-2.5 w-3.5" />
+                          {cv.code}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => onToggleShortlist(cv.code)}
+                          aria-label={saved ? 'Remove from selection bag' : 'Add to selection bag'}
+                          className={`inline-flex h-7 items-center gap-1 rounded-full border px-2.5 text-[10.5px] font-semibold backdrop-blur-md transition-all duration-200 active:scale-[0.96] ${
+                            saved
+                              ? 'border-champagne-300 bg-champagne-400 text-navy-950 shadow-sm'
+                              : 'border-white/60 bg-white/95 text-navy-900 shadow-sm hover:border-champagne-300 hover:bg-white'
+                          }`}
+                        >
+                          {saved ? (
+                            <>
+                              <Check className="h-3 w-3" aria-hidden="true" />
+                              <span>{isAr ? 'تمت الإضافة' : lang === 'bn' ? 'যুক্ত' : 'Added'}</span>
+                            </>
+                          ) : (
+                            <>
+                              <Bookmark className="h-3 w-3 text-emerald-700" aria-hidden="true" />
+                              <span>{isAr ? 'إضافة' : lang === 'bn' ? 'যোগ' : 'Add'}</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Crisp Native Passport-Size Frame (140x175px = 4:5 ratio, zero blur!) */}
                     <button
                       type="button"
                       onClick={() => onOpenCv(cv)}
-                      className="block h-full w-full text-start focus-visible:outline-offset-[-2px]"
+                      className="mx-auto -mt-12 block w-[144px] rounded-xl border-2 border-champagne-400/75 bg-white p-1.5 shadow-[0_14px_30px_-14px_rgba(5,21,46,0.45)] transition-transform duration-300 group-hover:scale-[1.03] focus-visible:outline-offset-2"
                       aria-label={`${t.viewFullCv}: ${loc.name}`}
                     >
-                      <img
-                        src={primaryHdPhoto}
-                        alt={loc.name}
-                        loading="lazy"
-                        decoding="async"
-                        referrerPolicy="no-referrer"
-                        onError={(e) => {
-                          if (e.currentTarget.src !== passportFallback) {
-                            e.currentTarget.src = passportFallback;
-                          }
-                        }}
-                        className="h-full w-full object-cover object-top contrast-[1.03] saturate-[1.05] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
-                      />
+                      <div className="aspect-[4/5] w-full overflow-hidden rounded-lg bg-[#f4f6f9]">
+                        <img
+                          src={passportPhoto}
+                          alt={loc.name}
+                          loading="lazy"
+                          decoding="async"
+                          referrerPolicy="no-referrer"
+                          onError={(e) => {
+                            if (e.currentTarget.src !== backupPhoto) {
+                              e.currentTarget.src = backupPhoto;
+                            }
+                          }}
+                          className="h-full w-full object-cover object-top contrast-[1.04] brightness-[1.02] saturate-[1.05]"
+                        />
+                      </div>
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => onToggleShortlist(cv.code)}
-                      aria-label={saved ? 'Remove from selection bag' : 'Add to selection bag'}
-                      className={`absolute top-2.5 inline-flex h-8 items-center gap-1 rounded-full border px-2.5 text-[11px] font-semibold backdrop-blur-md transition-all duration-200 active:scale-[0.96] ${
-                        isAr ? 'left-2.5' : 'right-2.5'
-                      } ${
-                        saved
-                          ? 'border-champagne-400 bg-navy-950/90 text-champagne-300 shadow-md'
-                          : 'border-white/80 bg-white/90 text-navy-900 shadow-sm hover:border-emerald-500 hover:bg-white'
-                      }`}
-                    >
-                      {saved ? (
-                        <>
-                          <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>{isAr ? 'تمت الإضافة' : lang === 'bn' ? 'যুক্ত হয়েছে' : 'Added'}</span>
-                        </>
-                      ) : (
-                        <>
-                          <Bookmark className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
-                          <span>{isAr ? 'إضافة' : lang === 'bn' ? 'যোগ করুন' : 'Add'}</span>
-                        </>
-                      )}
-                    </button>
-                    <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-navy-950/90 via-navy-950/45 to-transparent px-3 pb-2.5 pt-10 text-[11px] text-white">
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-navy-950/50 px-2 py-0.5 font-semibold backdrop-blur-sm tabular-nums">
-                        <FlagIcon code={cv.country} className="h-2.5 w-3.5" />
-                        {cv.code}
-                      </span>
-                      <span className="rounded-full border border-champagne-300/30 bg-navy-950/50 px-2 py-0.5 font-medium text-champagne-200 backdrop-blur-sm tabular-nums">
+                    <div className="mt-2.5 flex justify-center">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-champagne-400/45 bg-champagne-300/25 px-2.5 py-0.5 text-[10.5px] font-semibold text-navy-900 tabular-nums">
                         {loc.ageText} {t.yrsSuffix}
                       </span>
                     </div>
                   </div>
 
                   {/* Structured CV Body */}
-                  <div className="flex flex-1 flex-col p-4">
-                    <h3 className="text-xl font-semibold leading-tight text-navy-900">
+                  <div className="flex flex-1 flex-col px-4 pb-4 pt-1">
+                    <h3 className="text-center text-lg font-semibold leading-tight text-navy-900">
                       <button
                         type="button"
                         onClick={() => onOpenCv(cv)}
-                        className="text-start transition-colors hover:text-emerald-700"
+                        className="transition-colors hover:text-emerald-700"
                       >
                         {loc.name}
                       </button>
@@ -826,12 +832,12 @@ export function AvailableCvsPage({
             })}
           </div>
         ) : (
-          /* TAB 2: VIDEO SESSION WITH CRYSTAL-CLEAR HD THUMBNAILS */
+          /* TAB 2: VIDEO SESSION WITH CRISP STUDIO PASSPORT THUMBNAILS */
           <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {filteredCvs.map((cv) => {
               const fallbackMedia = getCandidateMedia(cv.id);
-              const passportFallback = cv.photoUrl || fallbackMedia.photoUrl;
-              const primaryHdPhoto = cv.fullBodyPhotoUrl || passportFallback;
+              const backupPhoto = cv.fullBodyPhotoUrl || fallbackMedia.photoUrl;
+              const passportPhoto = cv.photoUrl || backupPhoto;
               const videoDuration = cv.videoDuration || fallbackMedia.videoDuration;
               const videoTopic = isAr
                 ? cv.videoTopicAr || fallbackMedia.videoTopicAr
@@ -852,39 +858,41 @@ export function AvailableCvsPage({
                     focusedCardId === cv.id ? 'cv-card-focus' : ''
                   }`}
                 >
-                  {/* Video Thumbnail with Play Trigger */}
+                  {/* Studio Video Header with Crisp Native Passport Frame & Play Trigger */}
                   <button
                     type="button"
                     onClick={() => onOpenVideo(cv)}
-                    className="group relative aspect-[4/3] w-full overflow-hidden bg-navy-950 text-start"
+                    className={`royal-banner group relative flex h-[220px] w-full flex-col items-center justify-center px-4 text-start`}
                     aria-label={`${t.watchVideoIntro}: ${loc.name}`}
                   >
-                    <img
-                      src={primaryHdPhoto}
-                      alt={loc.name}
-                      loading="lazy"
-                      decoding="async"
-                      referrerPolicy="no-referrer"
-                      onError={(e) => {
-                        if (e.currentTarget.src !== passportFallback) {
-                          e.currentTarget.src = passportFallback;
-                        }
-                      }}
-                      className="h-full w-full object-cover object-[center_12%] contrast-[1.03] saturate-[1.05] opacity-95 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
-                    />
-                    <div
-                      className="absolute inset-0 bg-gradient-to-t from-navy-950/85 via-navy-950/20 to-transparent"
-                      aria-hidden="true"
-                    />
-                    <span className="absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/50 bg-navy-900/80 text-white shadow-lg transition-transform group-hover:scale-110 group-hover:bg-champagne-500 group-hover:text-navy-950">
-                      <Play className="ms-0.5 h-5 w-5 fill-current" aria-hidden="true" />
-                    </span>
-                    <div className="absolute inset-x-0 bottom-0 flex items-center justify-between px-4 pb-3 text-xs text-white">
-                      <span className="inline-flex items-center gap-1.5 font-semibold tabular-nums">
+                    <div className="relative z-10 w-[124px] rounded-xl border-2 border-champagne-400/75 bg-white p-1.5 shadow-[0_16px_34px_-12px_rgba(0,0,0,0.65)] transition-transform duration-300 group-hover:scale-[1.04]">
+                      <div className="aspect-[4/5] w-full overflow-hidden rounded-lg bg-[#f4f6f9]">
+                        <img
+                          src={passportPhoto}
+                          alt={loc.name}
+                          loading="lazy"
+                          decoding="async"
+                          referrerPolicy="no-referrer"
+                          onError={(e) => {
+                            if (e.currentTarget.src !== backupPhoto) {
+                              e.currentTarget.src = backupPhoto;
+                            }
+                          }}
+                          className="h-full w-full object-cover object-top contrast-[1.04] brightness-[1.02] saturate-[1.05]"
+                        />
+                      </div>
+                      <span className="absolute -bottom-3 -right-3 flex h-10 w-10 items-center justify-center rounded-full border-2 border-white bg-gradient-to-b from-champagne-300 via-champagne-400 to-champagne-500 text-navy-950 shadow-lg transition-transform group-hover:scale-110">
+                        <Play className="ms-0.5 h-4 w-4 fill-current" aria-hidden="true" />
+                      </span>
+                    </div>
+                    <div className="absolute inset-x-0 bottom-0 z-10 flex items-center justify-between px-4 pb-2.5 text-xs text-white">
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-navy-950/50 px-2.5 py-0.5 font-semibold backdrop-blur-sm tabular-nums">
                         <FlagIcon code={cv.country} className="h-2.5 w-4" />
                         {cv.code}
                       </span>
-                      <span className="font-medium tabular-nums">{videoDuration}</span>
+                      <span className="rounded-full border border-champagne-300/30 bg-navy-950/50 px-2.5 py-0.5 font-medium text-champagne-200 backdrop-blur-sm tabular-nums">
+                        {videoDuration}
+                      </span>
                     </div>
                   </button>
 
