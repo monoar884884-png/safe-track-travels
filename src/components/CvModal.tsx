@@ -167,8 +167,10 @@ export function CvModal({
   const [waShareStatus, setWaShareStatus] = useState<'idle' | 'preparing' | 'shared' | 'fallback' | 'error'>('idle');
   const [lastPdfFileName, setLastPdfFileName] = useState('');
   const [showFullSheet, setShowFullSheet] = useState(false);
+  const [photoLightbox, setPhotoLightbox] = useState<'passport' | 'fullbody' | null>(null);
   const [sheetScale, setSheetScale] = useState(1);
   const [sheetHeight, setSheetHeight] = useState(1120);
+  const scrollAreaRef = useRef<HTMLDivElement | null>(null);
   const sheetStageRef = useRef<HTMLDivElement | null>(null);
   const sheetMeasureRef = useRef<HTMLDivElement | null>(null);
   const printSheetRef = useRef<HTMLDivElement | null>(null);
@@ -176,6 +178,10 @@ export function CvModal({
 
   useEffect(() => {
     setShowFullSheet(false);
+    setPhotoLightbox(null);
+    if (scrollAreaRef.current) {
+      scrollAreaRef.current.scrollTop = 0;
+    }
   }, [candidate?.id]);
 
   useEffect(() => {
@@ -237,7 +243,13 @@ export function CvModal({
   useEffect(() => {
     if (!candidate) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        if (photoLightbox) {
+          setPhotoLightbox(null);
+        } else {
+          onClose();
+        }
+      }
     };
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -246,7 +258,7 @@ export function CvModal({
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKey);
     };
-  }, [candidate, onClose]);
+  }, [candidate, onClose, photoLightbox]);
 
   useEffect(() => {
     return () => {
@@ -261,6 +273,8 @@ export function CvModal({
   const country = COUNTRIES[candidate.country];
   const fallbackMedia = getCandidateMedia(candidate.id);
   const photoUrl = candidate.photoUrl || fallbackMedia.photoUrl;
+  const fullBodyPhotoUrl = candidate.fullBodyPhotoUrl || fallbackMedia.fullBodyPhotoUrl || '';
+  const hasDistinctFullBody = Boolean(fullBodyPhotoUrl && fullBodyPhotoUrl !== photoUrl);
   const videoDuration = candidate.videoDuration || fallbackMedia.videoDuration;
   const isAr = lang === 'ar';
   const isBn = lang === 'bn';
@@ -445,18 +459,74 @@ export function CvModal({
             </div>
           </div>
 
-          {/* Single Smooth Scrollable Content Area (Full room on mobile!) */}
-          <div className="flex-1 overflow-y-auto overscroll-contain">
+          {/* Single Smooth Scrollable Content Area (min-h-0 guarantees top of photo is never clipped!) */}
+          <div ref={scrollAreaRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
             {/* Candidate Hero Header */}
-            <div className="border-b border-hairline bg-ivory px-4 py-4 sm:px-8 sm:py-5">
-              <div className="flex items-start gap-3.5 sm:gap-4">
-                <div className="h-20 w-16 shrink-0 overflow-hidden rounded-lg border border-hairline bg-sand shadow-sm sm:h-24 sm:w-20">
-                  <img
-                    src={photoUrl}
-                    alt={loc.name}
-                    referrerPolicy="no-referrer"
-                    className="h-full w-full object-cover object-top"
-                  />
+            <div className="border-b border-hairline bg-ivory px-4 py-5 sm:px-8 sm:py-6">
+              <div className="flex flex-wrap items-start gap-4 sm:flex-nowrap">
+                {/* Clickable Passport + Full-Body Photo Thumbnails (opens full uncropped lightbox!) */}
+                <div className="flex shrink-0 items-start gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setPhotoLightbox('passport')}
+                    aria-label={
+                      isAr
+                        ? 'عرض صورة الجواز كاملة'
+                        : isBn
+                          ? 'পাসপোর্ট ছবি ফুল ভিউ করুন'
+                          : 'View full passport photo'
+                    }
+                    title={
+                      isAr
+                        ? 'اضغط لعرض الصورة كاملة'
+                        : isBn
+                          ? 'ফুল ছবি দেখতে ক্লিক করুন'
+                          : 'Click to view full photo'
+                    }
+                    className="group relative h-[100px] w-20 shrink-0 overflow-hidden rounded-xl border-2 border-champagne-400/70 bg-white p-0.5 shadow-sm transition-transform hover:scale-[1.03] sm:h-[112px] sm:w-[90px]"
+                  >
+                    <img
+                      src={photoUrl}
+                      alt={loc.name}
+                      referrerPolicy="no-referrer"
+                      className="h-full w-full rounded-[8px] object-contain object-center bg-[#f4f6f9]"
+                    />
+                    <span className="absolute bottom-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-navy-950/75 text-champagne-300 opacity-85 transition-opacity group-hover:opacity-100">
+                      <Maximize2 className="h-2.5 w-2.5" aria-hidden="true" />
+                    </span>
+                  </button>
+
+                  {hasDistinctFullBody && (
+                    <button
+                      type="button"
+                      onClick={() => setPhotoLightbox('fullbody')}
+                      aria-label={
+                        isAr
+                          ? 'عرض الصورة الكاملة'
+                          : isBn
+                            ? 'ফুল বডি ছবি দেখুন'
+                            : 'View full body photo'
+                      }
+                      title={
+                        isAr
+                          ? 'اضغط لعرض الصورة الكاملة'
+                          : isBn
+                            ? 'ফুল বডি ছবি দেখতে ক্লিক করুন'
+                            : 'Click to view full body photo'
+                      }
+                      className="group relative h-[100px] w-20 shrink-0 overflow-hidden rounded-xl border-2 border-emerald-600/45 bg-white p-0.5 shadow-sm transition-transform hover:scale-[1.03] sm:h-[112px] sm:w-[90px]"
+                    >
+                      <img
+                        src={fullBodyPhotoUrl}
+                        alt={`${loc.name} — Full Photo`}
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full rounded-[8px] object-contain object-center bg-[#f4f6f9]"
+                      />
+                      <span className="absolute bottom-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-emerald-800/85 text-white opacity-85 transition-opacity group-hover:opacity-100">
+                        <Maximize2 className="h-2.5 w-2.5" aria-hidden="true" />
+                      </span>
+                    </button>
+                  )}
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-muted sm:text-xs">
@@ -836,6 +906,84 @@ export function CvModal({
           </div>
         </div>
       </div>
+
+      {/* Full-Screen Uncropped Photo Lightbox Viewer */}
+      {photoLightbox && (
+        <div
+          className="animate-backdrop-in fixed inset-0 z-[70] flex flex-col items-center justify-between bg-navy-950/92 p-4 backdrop-blur-md sm:p-6"
+          role="dialog"
+          aria-modal="true"
+          aria-label={isAr ? 'عرض الصورة كاملة' : isBn ? 'ফুল ছবি ভিউ' : 'Full Photo View'}
+          onClick={() => setPhotoLightbox(null)}
+        >
+          <div
+            className="flex w-full max-w-4xl items-center justify-between gap-3"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setPhotoLightbox('passport')}
+                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                  photoLightbox === 'passport'
+                    ? 'bg-champagne-400 text-navy-950'
+                    : 'border border-white/25 bg-white/10 text-white hover:bg-white/20'
+                }`}
+              >
+                {isAr ? 'صورة الجواز' : isBn ? 'পাসপোর্ট ছবি' : 'Passport Photo'}
+              </button>
+              {hasDistinctFullBody && (
+                <button
+                  type="button"
+                  onClick={() => setPhotoLightbox('fullbody')}
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                    photoLightbox === 'fullbody'
+                      ? 'bg-emerald-500 text-white'
+                      : 'border border-white/25 bg-white/10 text-white hover:bg-white/20'
+                  }`}
+                >
+                  {isAr ? 'الصورة الكاملة' : isBn ? 'ফুল ছবি' : 'Full Body Photo'}
+                </button>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2">
+              <a
+                href={photoLightbox === 'fullbody' && hasDistinctFullBody ? fullBodyPhotoUrl : photoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3 text-xs font-semibold text-white transition-colors hover:bg-white/20 whitespace-nowrap"
+              >
+                <span>{isAr ? 'فتح الأصل' : isBn ? 'মূল ছবি' : 'Open Full'}</span>
+              </a>
+              <button
+                type="button"
+                onClick={() => setPhotoLightbox(null)}
+                aria-label={ac.closeModal}
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-champagne-400/40 bg-white/10 text-white transition-colors hover:bg-white/25"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+          </div>
+
+          <div
+            className="flex min-h-0 flex-1 items-center justify-center py-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <img
+              src={photoLightbox === 'fullbody' && hasDistinctFullBody ? fullBodyPhotoUrl : photoUrl}
+              alt={loc.name}
+              referrerPolicy="no-referrer"
+              className="max-h-[78vh] max-w-[92vw] rounded-xl border-2 border-champagne-400/50 bg-white p-1.5 object-contain shadow-2xl"
+            />
+          </div>
+
+          <div className="text-center text-xs font-medium text-white/80">
+            {candidate.code} · {loc.name}
+          </div>
+        </div>
+      )}
 
       {/* Offscreen Full Official GCC Resume Sheet (exported ONLY when downloading PDF!) */}
       <div
