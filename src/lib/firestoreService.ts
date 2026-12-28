@@ -206,6 +206,7 @@ export interface CandidatePayloadInput {
   arabicLevel?: string;
   englishLevel?: string;
   experienceHistory?: string;
+  employmentExperiences?: Array<{ country: string; position?: string; duration: string }>;
   videoUrl?: string;
   videoDuration?: string;
   videoTopic?: string;

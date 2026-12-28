@@ -483,15 +483,18 @@ export function CvModal({
                           ? 'ফুল ছবি দেখতে ক্লিক করুন'
                           : 'Click to view full photo'
                     }
-                    className="group relative h-[100px] w-20 shrink-0 overflow-hidden rounded-xl border-2 border-champagne-400/70 bg-white p-0.5 shadow-sm transition-transform hover:scale-[1.03] sm:h-[112px] sm:w-[90px]"
+                    className="group relative h-[104px] w-20 shrink-0 overflow-hidden rounded-xl border-2 border-champagne-400/80 bg-white p-0.5 shadow-sm transition-transform hover:scale-[1.03] sm:h-[116px] sm:w-[92px]"
                   >
                     <img
                       src={photoUrl}
                       alt={loc.name}
                       referrerPolicy="no-referrer"
-                      className="h-full w-full rounded-[8px] object-contain object-center bg-[#f4f6f9]"
+                      className="h-full w-full rounded-[8px] bg-[#f4f6f9] object-contain object-center"
                     />
-                    <span className="absolute bottom-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-navy-950/75 text-champagne-300 opacity-85 transition-opacity group-hover:opacity-100">
+                    <span className="absolute inset-x-0 bottom-0 bg-navy-950/75 py-0.5 text-center text-[9px] font-semibold text-champagne-300">
+                      {isAr ? 'جواز' : isBn ? 'পাসপোর্ট' : 'Passport'}
+                    </span>
+                    <span className="absolute right-1 top-1 flex h-4.5 w-4.5 items-center justify-center rounded-full bg-navy-950/70 text-champagne-300 opacity-85 group-hover:opacity-100">
                       <Maximize2 className="h-2.5 w-2.5" aria-hidden="true" />
                     </span>
                   </button>
@@ -514,15 +517,18 @@ export function CvModal({
                             ? 'ফুল বডি ছবি দেখতে ক্লিক করুন'
                             : 'Click to view full body photo'
                       }
-                      className="group relative h-[100px] w-20 shrink-0 overflow-hidden rounded-xl border-2 border-emerald-600/45 bg-white p-0.5 shadow-sm transition-transform hover:scale-[1.03] sm:h-[112px] sm:w-[90px]"
+                      className="group relative h-[104px] w-20 shrink-0 overflow-hidden rounded-xl border-2 border-emerald-600/60 bg-white p-0.5 shadow-sm transition-transform hover:scale-[1.03] sm:h-[116px] sm:w-[92px]"
                     >
                       <img
                         src={fullBodyPhotoUrl}
                         alt={`${loc.name} — Full Photo`}
                         referrerPolicy="no-referrer"
-                        className="h-full w-full rounded-[8px] object-contain object-center bg-[#f4f6f9]"
+                        className="h-full w-full rounded-[8px] bg-[#f4f6f9] object-contain object-center"
                       />
-                      <span className="absolute bottom-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-emerald-800/85 text-white opacity-85 transition-opacity group-hover:opacity-100">
+                      <span className="absolute inset-x-0 bottom-0 bg-emerald-900/80 py-0.5 text-center text-[9px] font-semibold text-white">
+                        {isAr ? 'كاملة' : isBn ? 'ফুল ছবি' : 'Full Photo'}
+                      </span>
+                      <span className="absolute right-1 top-1 flex h-4.5 w-4.5 items-center justify-center rounded-full bg-emerald-900/75 text-white opacity-85 group-hover:opacity-100">
                         <Maximize2 className="h-2.5 w-2.5" aria-hidden="true" />
                       </span>
                     </button>
@@ -543,24 +549,30 @@ export function CvModal({
                   <p className="text-xs text-muted sm:text-sm">
                     {roleText} · {expText}
                   </p>
-                  <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+                  <div className="mt-3 flex flex-wrap items-center gap-2.5">
                     <button
                       type="button"
                       onClick={() => onOpenVideo(candidate)}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-navy-900 underline underline-offset-4 hover:text-champagne-600"
+                      className="btn-sheen inline-flex min-h-[38px] items-center gap-2 rounded-lg bg-gradient-to-r from-[#b91c1c] via-[#dc2626] to-[#991b1b] px-4 py-1.5 text-xs font-bold tracking-wide text-white shadow-[0_8px_20px_-8px_rgba(185,28,28,0.65)] transition-transform hover:scale-[1.02] hover:opacity-95 active:scale-[0.98]"
                     >
-                      <Play className="h-3 w-3 fill-current" aria-hidden="true" />
-                      <span>
-                        {t.watchVideoIntro} (<span dir="ltr">{videoDuration}</span>)
+                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/20">
+                        <Play className="ms-0.5 h-3 w-3 fill-current" aria-hidden="true" />
+                      </span>
+                      <span>{t.watchVideoIntro}</span>
+                      <span
+                        dir="ltr"
+                        className="rounded-full bg-black/25 px-2 py-0.5 text-[10.5px] font-semibold tabular-nums"
+                      >
+                        {videoDuration}
                       </span>
                     </button>
                     <button
                       type="button"
                       onClick={() => void handleCopyShareLink()}
-                      className={`inline-flex items-center gap-1.5 text-xs font-semibold underline underline-offset-4 transition-colors ${
+                      className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors ${
                         copiedLink
-                          ? 'text-emerald-700'
-                          : 'text-navy-900 hover:text-champagne-600'
+                          ? 'border-emerald-300 bg-emerald-50 text-emerald-700'
+                          : 'border-hairline bg-white text-navy-900 hover:border-emerald-600/50 hover:text-emerald-700'
                       }`}
                     >
                       {copiedLink ? (
@@ -794,6 +806,54 @@ export function CvModal({
                 </dd>
               </div>
             </dl>
+
+            {/* Detailed Previous Work Experience Breakdown (Country + Years per entry) */}
+            {((candidate.employmentExperiences && candidate.employmentExperiences.length > 0) ||
+              (candidate.experienceLevel === 'Experienced' && loc.priorCountry)) && (
+              <div className="mt-6 rounded-xl border border-emerald-700/20 bg-gradient-to-br from-emerald-50/70 to-ivory p-4">
+                <h4 className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-900">
+                  <BriefcaseBusiness className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
+                  <span>
+                    {isAr
+                      ? 'تفاصيل الخبرات السابقة حسب الدولة'
+                      : isBn
+                        ? 'পূর্ববর্তী কাজের অভিজ্ঞতা (দেশ ও সময়কাল)'
+                        : 'Previous Work Experience (By Country)'}
+                  </span>
+                </h4>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {(candidate.employmentExperiences && candidate.employmentExperiences.length > 0
+                    ? candidate.employmentExperiences
+                    : [
+                        {
+                          country: loc.priorCountry,
+                          position: roleText,
+                          duration: loc.experienceYears,
+                        },
+                      ]
+                  ).map((exp, idx) => (
+                    <div
+                      key={`${exp.country}-${exp.duration}-${idx}`}
+                      className="flex items-center justify-between gap-3 rounded-lg border border-hairline bg-white px-3 py-2.5 shadow-sm"
+                    >
+                      <div className="min-w-0">
+                        <div className="truncate text-sm font-semibold text-navy-900">
+                          {idx + 1}. {exp.country}
+                        </div>
+                        {exp.position && (
+                          <div className="truncate text-[11px] text-muted">{exp.position}</div>
+                        )}
+                      </div>
+                      {exp.duration && (
+                        <span className="shrink-0 rounded-full border border-champagne-400/50 bg-champagne-300/25 px-2.5 py-0.5 text-[11px] font-bold text-navy-900 tabular-nums whitespace-nowrap">
+                          {exp.duration}
+                        </span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
               <div>

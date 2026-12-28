@@ -16,9 +16,11 @@ async function waitForImages(container: HTMLElement): Promise<void> {
   );
 }
 
+const ALLOWED_PROXY_HOSTS = new Set(['acc.tastabit.com', 'staging.tastabit.com']);
+
 /**
- * Converts same-origin image src URLs inside a rendered sheet to data URLs
- * so SVG foreignObject rendering inside html-to-image reliably embeds logos & portraits.
+ * Converts same-origin images (and Tastabit uploads via /api/live/media CORS proxy)
+ * into base64 data URLs so html-to-image embeds portraits cleanly into exported PDFs.
  */
 async function inlineLocalImages(container: HTMLElement): Promise<() => void> {
   const imgs = Array.from(container.querySelectorAll('img'));
@@ -30,8 +32,20 @@ async function inlineLocalImages(container: HTMLElement): Promise<() => void> {
       if (!originalSrc || originalSrc.startsWith('data:')) return;
       try {
         const resolved = new URL(originalSrc, window.location.href);
-        if (resolved.origin !== window.location.origin) return;
-        const res = await fetch(resolved.href);
+        let fetchTarget = '';
+        if (resolved.origin === window.location.origin) {
+          fetchTarget = resolved.href;
+        } else if (
+          resolved.protocol === 'https:' &&
+          ALLOWED_PROXY_HOSTS.has(resolved.hostname.toLowerCase()) &&
+          resolved.pathname.startsWith('/uploads/')
+        ) {
+          fetchTarget = `/api/live/media?url=${encodeURIComponent(resolved.href)}`;
+        } else {
+          return;
+        }
+
+        const res = await fetch(fetchTarget);
         if (!res.ok) return;
         const blob = await res.blob();
         const dataUrl = await new Promise<string>((resolve, reject) => {

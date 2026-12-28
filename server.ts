@@ -1124,6 +1124,65 @@ async function startServer() {
     }
   });
 
+  // Same-origin CORS-safe image proxy for PDF generation & WhatsApp PDF share
+  app.get('/api/live/media', async (req: Request, res: Response) => {
+    const rawUrl = typeof req.query.url === 'string' ? req.query.url.trim() : '';
+    if (!rawUrl || rawUrl.length > 800 || rawUrl.includes('..')) {
+      res.status(400).json({ error: 'Invalid media URL.' });
+      return;
+    }
+    let parsed: URL;
+    try {
+      parsed = new URL(rawUrl);
+    } catch {
+      res.status(400).json({ error: 'Malformed media URL.' });
+      return;
+    }
+    const allowedHosts = new Set(['acc.tastabit.com', 'staging.tastabit.com']);
+    if (
+      parsed.protocol !== 'https:' ||
+      !allowedHosts.has(parsed.hostname.toLowerCase()) ||
+      !parsed.pathname.startsWith('/uploads/')
+    ) {
+      res.status(403).json({ error: 'Media host or path not allowed.' });
+      return;
+    }
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
+    try {
+      const upstream = await fetch(parsed.toString(), {
+        method: 'GET',
+        redirect: 'error',
+        signal: controller.signal,
+      });
+      if (!upstream.ok) {
+        res.status(502).end();
+        return;
+      }
+      const ct = (upstream.headers.get('content-type') || '').toLowerCase();
+      if (!ct.startsWith('image/')) {
+        res.status(415).end();
+        return;
+      }
+      const arr = await upstream.arrayBuffer();
+      const buf = Buffer.from(arr);
+      if (buf.length > 8 * 1024 * 1024) {
+        res.status(413).end();
+        return;
+      }
+      res.setHeader('Content-Type', ct);
+      res.setHeader('Access-Control-Allow-Origin', '*');
+      res.setHeader('Cache-Control', 'public, max-age=3600');
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.end(buf);
+    } catch {
+      res.status(502).end();
+    } finally {
+      clearTimeout(timer);
+    }
+  });
+
   // Unknown API route returns JSON 404 instead of SPA HTML
   app.use('/api', (_req: Request, res: Response) => {
     res.status(404).json({ error: 'API route not found.' });

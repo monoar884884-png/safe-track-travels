@@ -65,6 +65,7 @@ export interface CandidateCV {
   priorCountry: string;
   priorCountryAr: string;
   priorCountryBn?: string;
+  employmentExperiences?: Array<{ country: string; position?: string; duration: string }>;
   religion: ReligionType;
   age: number;
   nationality: string;

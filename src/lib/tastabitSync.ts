@@ -33,6 +33,7 @@ export interface TastabitPassengerRecord {
   experienceLevel: ExperienceLevel;
   experienceYears: string;
   priorCountry: string;
+  employmentExperiences: Array<{ country: string; position?: string; duration: string }>;
   religion: ReligionType;
   age: number;
   nationality: string;
@@ -355,6 +356,25 @@ export function normalizeTastabitPassenger(
   const skills = pickList(obj, ['skills', 'capabilities']);
   const languages = pickList(obj, ['languages', 'language']);
 
+  const rawExpArr = obj.employment_experiences ?? obj.employmentExperiences;
+  const employmentExperiences: Array<{ country: string; position?: string; duration: string }> = [];
+  if (Array.isArray(rawExpArr)) {
+    for (const entry of rawExpArr.slice(0, 12)) {
+      if (!entry || typeof entry !== 'object') continue;
+      const eObj = entry as Record<string, unknown>;
+      const ec = clipString(asString(eObj.country), 80);
+      const ep = clipString(asString(eObj.position), 80);
+      const ed = clipString(asString(eObj.duration), 60);
+      if (ec || ed) {
+        employmentExperiences.push({
+          country: ec || 'Abroad',
+          position: ep || undefined,
+          duration: ed,
+        });
+      }
+    }
+  }
+
   return {
     ok: true,
     record: {
@@ -371,6 +391,7 @@ export function normalizeTastabitPassenger(
         pickFirst(obj, ['priorCountry', 'prior_country', 'previous_country']) || 'Bangladesh',
         SCHEMA_LIMITS.PRIOR_COUNTRY_MAX
       ),
+      employmentExperiences,
       religion,
       age,
       nationality: clipString(
@@ -453,6 +474,7 @@ export function passengerToCandidatePayload(rec: TastabitPassengerRecord): Candi
     experienceYearsAr: rec.experienceYears,
     priorCountry: rec.priorCountry,
     priorCountryAr: rec.priorCountry,
+    employmentExperiences: rec.employmentExperiences.length > 0 ? rec.employmentExperiences : undefined,
     religion: rec.religion,
     age: rec.age,
     nationality: rec.nationality,
