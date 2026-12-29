@@ -140,6 +140,8 @@ function getInitialCountry(): CountryCode {
 
 function getInitialLang(): LangCode {
   if (typeof window === 'undefined') return 'en';
+  const param = new URLSearchParams(window.location.search).get('lang')?.toLowerCase();
+  if (param === 'ar' || param === 'bn' || param === 'en') return param;
   const saved = window.localStorage.getItem('st_lang');
   if (saved === 'ar' || saved === 'bn' || saved === 'en') return saved;
   return 'en';
