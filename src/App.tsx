@@ -301,10 +301,10 @@ export default function App() {
       new URLSearchParams(window.location.search).has('country');
     if (pageView === 'home' && !hasExplicitCountryParam) {
       document.title = isAr
-        ? 'سيف تراك ترافلز | استقدام العاملات المنزلية للكويت وقطر والخليج'
+        ? 'سيف تراك ترافلز'
         : isBn
-          ? 'সেফ ট্র্যাক ট্রাভেলস | কুয়েত, কাতার ও জিসিসি হাউসমেড রিক্রুটমেন্ট'
-          : 'Safe Track Travels | Kuwait, Qatar & GCC Housemaid Recruitment';
+          ? 'সেফ ট্র্যাক ট্রাভেলস'
+          : 'Safe Track Travels';
     } else {
       document.title = isAr
         ? `سيف تراك ترافلز | ${
