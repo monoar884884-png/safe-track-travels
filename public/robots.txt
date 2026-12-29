@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /*view=admin*
+
+Sitemap: https://safetracktravels.com/sitemap.xml
