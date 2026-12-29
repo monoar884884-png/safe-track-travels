@@ -305,50 +305,50 @@ export default function App() {
         : isBn
           ? 'সেফ ট্র্যাক ট্রাভেলস'
           : 'Safe Track Travels';
+    } else if (pageView === 'home') {
+      document.title = isAr
+        ? `سيف تراك ترافلز | ${desk.nameAr}`
+        : isBn
+          ? `সেফ ট্র্যাক ট্রাভেলস | ${COUNTRY_BN[country].name}`
+          : `Safe Track Travels | ${desk.name} Desk`;
+    } else if (pageView === 'cvs') {
+      document.title = isAr
+        ? `السير الذاتية المتاحة — ${desk.nameAr} | سيف تراك ترافلز`
+        : isBn
+          ? `উপলব্ধ সিভি — ${COUNTRY_BN[country].name} | সেফ ট্র্যাক ট্রাভেলস`
+          : `Available CVs — ${desk.name} | Safe Track Travels`;
+    } else if (pageView === 'track') {
+      document.title = isAr
+        ? 'تتبع التأشيرة والسفر | سيف تراك ترافلز'
+        : isBn
+          ? 'ভিসা ও ডিপ্লয়মেন্ট ট্র্যাকার | সেফ ট্র্যাক ট্রাভেলস'
+          : 'Visa & Deployment Tracker | Safe Track Travels';
+    } else if (pageView === 'services') {
+      document.title = isAr
+        ? 'الخدمات والإجراءات | سيف تراك ترافلز'
+        : isBn
+          ? 'সার্ভিস ও প্রসেস | সেফ ট্র্যাক ট্রাভেলস'
+          : 'Services & Process | Safe Track Travels';
+    } else if (pageView === 'about') {
+      document.title = isAr
+        ? 'عن الشركة والمكاتب | سيف تراك ترافلز'
+        : isBn
+          ? 'আমাদের সম্পর্কে | সেফ ট্র্যাক ট্রাভেলস'
+          : 'About & Offices | Safe Track Travels';
+    } else if (pageView === 'contact') {
+      document.title = isAr
+        ? 'اتصل بنا | سيف تراك ترافلز'
+        : isBn
+          ? 'যোগাযোগ ও প্রশ্নোত্তর | সেফ ট্র্যাক ট্রাভেলস'
+          : 'Contact & FAQ | Safe Track Travels';
+    } else if (pageView === 'admin') {
+      document.title = 'Staff Admin | Safe Track Travels';
     } else {
       document.title = isAr
-        ? `سيف تراك ترافلز | ${
-            pageView === 'cvs'
-              ? 'السير الذاتية المتاحة — '
-              : pageView === 'track'
-                ? 'تتبع التأشيرة والسفر — '
-                : pageView === 'services'
-                  ? 'الخدمات والإجراءات — '
-                  : pageView === 'about'
-                    ? 'عن الشركة والمكاتب — '
-                    : pageView === 'contact'
-                      ? 'اتصل بنا — '
-                      : ''
-          }${desk.nameAr}`
+        ? 'سيف تراك ترافلز'
         : isBn
-          ? `সেফ ট্র্যাক ট্রাভেলস | ${
-              pageView === 'cvs'
-                ? 'উপলব্ধ সিভি — '
-                : pageView === 'track'
-                  ? 'ভিসা ও ডিপ্লয়মেন্ট ট্র্যাকার — '
-                  : pageView === 'services'
-                    ? 'সার্ভিস ও প্রসেস — '
-                    : pageView === 'about'
-                      ? 'আমাদের সম্পর্কে — '
-                      : pageView === 'contact'
-                        ? 'যোগাযোগ ও প্রশ্নোত্তর — '
-                        : ''
-            }${COUNTRY_BN[country].name}`
-          : `Safe Track Travels | ${
-              pageView === 'cvs'
-                ? 'Available CVs — '
-                : pageView === 'track'
-                  ? 'Visa & Deployment Tracker — '
-                  : pageView === 'services'
-                    ? 'Services & Process — '
-                    : pageView === 'about'
-                      ? 'About & Offices — '
-                      : pageView === 'contact'
-                        ? 'Contact & FAQ — '
-                        : pageView === 'admin'
-                          ? 'Staff Admin — '
-                          : ''
-            }${desk.name} Desk`;
+          ? 'সেফ ট্র্যাক ট্রাভেলস'
+          : 'Safe Track Travels';
     }
 
     const matchIdx = TESTIMONIALS.findIndex((item) => item.country === country);
