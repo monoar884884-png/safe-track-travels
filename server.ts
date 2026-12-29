@@ -1589,19 +1589,255 @@ export class ErrorOverlay {}
       }
     };
 
+    const escapeHtmlAttr = (val: string): string =>
+      val
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+    const COUNTRY_META: Record<string, { name: string; ar: string }> = {
+      KW: { name: 'Kuwait', ar: 'الكويت' },
+      QA: { name: 'Qatar', ar: 'قطر' },
+      SA: { name: 'Saudi Arabia', ar: 'السعودية' },
+      JO: { name: 'Jordan', ar: 'الأردن' },
+    };
+
+    const STAGE_LABELS: Record<string, string> = {
+      cv_selected: 'CV Selected',
+      medical_cleared: 'Medical Cleared',
+      visa_processing: 'Visa Processing',
+      ticket_confirmed: 'Ticket Confirmed',
+      departed: 'Departed',
+    };
+
+    const DEFAULT_OG_IMAGE =
+      'https://safetracktravels.com/assets/aistudio/SAFE_TRACK_LOGO_0ac1a395.jpg';
+
+    let baseIndexCache: { mtimeMs: number; html: string } | null = null;
+    const loadBaseIndexHtml = (indexFile: string): string => {
+      const stat = fs.statSync(indexFile);
+      if (!baseIndexCache || baseIndexCache.mtimeMs !== stat.mtimeMs) {
+        baseIndexCache = {
+          mtimeMs: stat.mtimeMs,
+          html: fs.readFileSync(indexFile, 'utf8'),
+        };
+      }
+      return baseIndexCache.html;
+    };
+
+    const replaceMetaTag = (html: string, pattern: RegExp, replacement: string): string =>
+      pattern.test(html) ? html.replace(pattern, replacement) : html;
+
+    const renderDynamicIndexHtml = async (req: Request, indexFile: string): Promise<string> => {
+      let html = loadBaseIndexHtml(indexFile);
+      const rawView = String(req.query.view || 'home').trim().toLowerCase();
+      const rawCountry = String(req.query.country || '').trim().toUpperCase();
+      const countryInfo = COUNTRY_META[rawCountry] || null;
+      const rawCv = String(req.query.cv || '')
+        .trim()
+        .toUpperCase()
+        .replace(/[^A-Z0-9_-]/g, '');
+      const rawCode = String(req.query.code || '')
+        .trim()
+        .toUpperCase()
+        .replace(/[^A-Z0-9_-]/g, '');
+
+      let title = '';
+      let description = '';
+      let canonical = 'https://safetracktravels.com/';
+      let ogImage = DEFAULT_OG_IMAGE;
+      let robots = 'index, follow, max-image-preview:large, max-snippet:-1';
+
+      if (rawView === 'admin') {
+        title = 'Staff Admin | Safe Track Travels';
+        description = 'Authorized staff administration portal for Safe Track Travels.';
+        canonical = 'https://safetracktravels.com/?view=admin';
+        robots = 'noindex, nofollow';
+      } else if (rawView === 'cvs') {
+        const cCode = countryInfo ? rawCountry : 'KW';
+        const cMeta = COUNTRY_META[cCode];
+        canonical = `https://safetracktravels.com/?view=cvs&country=${cCode}`;
+
+        try {
+          const { events } = await fetchLiveTastabitEvents();
+          const published = events
+            .map((ev) => ev.candidate)
+            .filter((c): c is NonNullable<typeof c> => c !== undefined && c !== null && c.published === true);
+
+          if (rawCv) {
+            const match = published.find((c) => c.code.toUpperCase() === rawCv);
+            if (match) {
+              const mc = COUNTRY_META[match.country] || cMeta;
+              title = `${match.name} (${match.code}) — ${match.role} for ${mc.name} | Safe Track Travels`;
+              description = `Verified ${match.experienceLevel} Bangladeshi ${match.role} (${match.age} yrs, ${match.religion}, Arabic: ${match.arabicLevel || 'YES'}) for ${mc.name} (${mc.ar}). View full CV, intro video & download PDF.`;
+              canonical = `https://safetracktravels.com/?view=cvs&country=${match.country}&cv=${encodeURIComponent(match.code)}`;
+              if (match.photoUrl && match.photoUrl.startsWith('https://acc.tastabit.com/uploads/')) {
+                ogImage = `https://safetracktravels.com/api/live/media?url=${encodeURIComponent(match.photoUrl)}`;
+              }
+            }
+          }
+
+          if (!title) {
+            const countForCountry = published.filter((c) => c.country === cCode).length;
+            title = `Available CVs for ${cMeta.name} (${cMeta.ar}) — ${countForCountry} Verified Profiles | Safe Track Travels`;
+            description = `Browse ${countForCountry} live verified Bangladeshi housemaid & domestic worker CVs for ${cMeta.name} (${cMeta.ar}). GAMCA-cleared profiles with passport photos, intro videos & instant PDF download.`;
+          }
+        } catch {
+          title = `Available CVs for ${cMeta.name} (${cMeta.ar}) | Safe Track Travels`;
+          description = `Browse live verified Bangladeshi housemaid & domestic worker CVs for ${cMeta.name} (${cMeta.ar}). GAMCA-cleared profiles with intro videos & PDF download.`;
+        }
+      } else if (rawView === 'services') {
+        title = 'Services & 5-Step Recruitment Process | Safe Track Travels';
+        description =
+          'Licensed domestic staffing services from Bangladesh (RL: 2875): housemaids, nannies, cooks, elderly caregivers, GAMCA medical, BMET approval & deployment for Kuwait, Qatar, Saudi Arabia & Jordan.';
+        canonical = 'https://safetracktravels.com/?view=services';
+      } else if (rawView === 'about') {
+        title = 'About Safe Track Travels & GCC Offices (RL: 2875) | Dhaka HQ';
+        description =
+          'Learn about Safe Track Travels (PV Overseas Pvt Ltd · RL: 2875 Associate Desk), our Dhaka headquarters at 32 Nayapaltan, screening standards & partner desks across Kuwait, Qatar, Saudi Arabia & Jordan.';
+        canonical = 'https://safetracktravels.com/?view=about';
+      } else if (rawView === 'track') {
+        canonical = rawCode
+          ? `https://safetracktravels.com/?view=track&code=${encodeURIComponent(rawCode)}`
+          : 'https://safetracktravels.com/?view=track';
+        if (rawCode) {
+          try {
+            const { events } = await fetchLiveTastabitEvents();
+            const hit = events.find(
+              (ev) =>
+                (ev.deployment?.trackingCode || '').toUpperCase() === rawCode ||
+                (ev.code || '').toUpperCase() === rawCode
+            );
+            if (hit?.deployment) {
+              const stLabel = STAGE_LABELS[hit.deployment.currentStage] || hit.deployment.currentStage;
+              title = `Track ${hit.deployment.trackingCode} — ${stLabel} | Safe Track Travels`;
+              description = `Live visa & deployment status for reference ${hit.deployment.trackingCode}: ${stLabel}. ${hit.deployment.noteEn || ''}`.trim();
+            }
+          } catch {
+            // Fall through to generic tracker meta
+          }
+        }
+        if (!title) {
+          title = 'Track Visa & Deployment Status | Safe Track Travels';
+          description =
+            'Check live visa processing, medical clearance, BMET approval, and flight ticket status using your Safe Track Travels tracking code (e.g. TB-77).';
+        }
+      } else if (rawView === 'contact') {
+        title = 'Contact & FAQ — Safe Track Travels (RL: 2875) | Dhaka HQ';
+        description =
+          'Contact Safe Track Travels for domestic worker hiring, B2B agency partnerships, or candidate applications. Call/WhatsApp +8801819467954 or email info@safetracktravels.com.';
+        canonical = 'https://safetracktravels.com/?view=contact';
+      } else if (countryInfo) {
+        title = `Safe Track Travels | ${countryInfo.name} (${countryInfo.ar}) Domestic Staffing Desk`;
+        description = `Verified Bangladeshi housemaids, nannies, cooks & caregivers for ${countryInfo.name} (${countryInfo.ar}). Live CVs, intro videos, GAMCA medical & visa tracking. سيف تراك ترافلز.`;
+        canonical = `https://safetracktravels.com/?country=${rawCountry}`;
+      }
+
+      if (title) {
+        const safeTitle = escapeHtmlAttr(title);
+        html = replaceMetaTag(html, /<title>[\s\S]*?<\/title>/i, `<title>${safeTitle}</title>`);
+        html = replaceMetaTag(
+          html,
+          /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i,
+          `<meta property="og:title" content="${safeTitle}" />`
+        );
+        html = replaceMetaTag(
+          html,
+          /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/?>/i,
+          `<meta name="twitter:title" content="${safeTitle}" />`
+        );
+      }
+      if (description) {
+        const safeDesc = escapeHtmlAttr(description);
+        html = replaceMetaTag(
+          html,
+          /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
+          `<meta name="description" content="${safeDesc}" />`
+        );
+        html = replaceMetaTag(
+          html,
+          /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i,
+          `<meta property="og:description" content="${safeDesc}" />`
+        );
+        html = replaceMetaTag(
+          html,
+          /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/i,
+          `<meta name="twitter:description" content="${safeDesc}" />`
+        );
+      }
+      if (canonical) {
+        const safeCanon = escapeHtmlAttr(canonical);
+        html = replaceMetaTag(
+          html,
+          /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i,
+          `<link rel="canonical" href="${safeCanon}" />`
+        );
+        html = replaceMetaTag(
+          html,
+          /<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/i,
+          `<meta property="og:url" content="${safeCanon}" />`
+        );
+      }
+      if (ogImage) {
+        const safeImg = escapeHtmlAttr(ogImage);
+        html = replaceMetaTag(
+          html,
+          /<meta\s+property="og:image"\s+content="[^"]*"\s*\/?>/i,
+          `<meta property="og:image" content="${safeImg}" />`
+        );
+        html = replaceMetaTag(
+          html,
+          /<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/?>/i,
+          `<meta name="twitter:image" content="${safeImg}" />`
+        );
+      }
+      html = replaceMetaTag(
+        html,
+        /<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/i,
+        `<meta name="robots" content="${escapeHtmlAttr(robots)}" />`
+      );
+      return html;
+    };
+
+    const sendDynamicHtml = async (req: Request, res: Response, indexFile: string): Promise<void> => {
+      try {
+        const html = await renderDynamicIndexHtml(req, indexFile);
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-cache');
+        if (String(req.header('accept-encoding') || '').includes('gzip')) {
+          const gz = zlib.gzipSync(Buffer.from(html, 'utf8'), { level: 6 });
+          res.setHeader('Content-Encoding', 'gzip');
+          res.setHeader('Vary', 'Accept-Encoding');
+          res.setHeader('Content-Length', String(gz.length));
+          res.end(gz);
+          return;
+        }
+        res.send(html);
+      } catch {
+        res.setHeader('Cache-Control', 'no-cache');
+        res.sendFile(indexFile);
+      }
+    };
+
     app.use((req: Request, res: Response, next: NextFunction) => {
       if (req.method !== 'GET') {
         next();
         return;
       }
       const safeRel = path.normalize(req.path).replace(/^(\.\.(\/|\\|$))+/, '');
-      const candidate = safeRel === '/' ? path.join(distDir, 'index.html') : path.join(distDir, safeRel);
+      if (safeRel === '/' || safeRel === '\\' || safeRel === `${path.sep}index.html` || safeRel === '/index.html') {
+        next();
+        return;
+      }
+      const candidate = path.join(distDir, safeRel);
       if (tryServeGzip(req, res, candidate)) return;
       next();
     });
 
     app.use(
       express.static(distDir, {
+        index: false,
         etag: true,
         lastModified: true,
         setHeaders(res, filePath) {
@@ -1612,9 +1848,7 @@ export class ErrorOverlay {}
 
     app.get('*', (req: Request, res: Response) => {
       const indexFile = path.join(distDir, 'index.html');
-      if (tryServeGzip(req, res, indexFile)) return;
-      res.setHeader('Cache-Control', 'no-cache');
-      res.sendFile(indexFile);
+      void sendDynamicHtml(req, res, indexFile);
     });
   }
 
