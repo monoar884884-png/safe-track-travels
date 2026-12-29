@@ -1680,7 +1680,7 @@ export class ErrorOverlay {}
             if (match) {
               const mc = COUNTRY_META[match.country] || cMeta;
               title = `${match.name} (${match.code}) — ${match.role} for ${mc.name} | Safe Track Travels`;
-              description = `Verified ${match.experienceLevel} Bangladeshi ${match.role} (${match.age} yrs, ${match.religion}, Arabic: ${match.arabicLevel || 'YES'}) for ${mc.name} (${mc.ar}). View full CV, intro video & download PDF.`;
+              description = `Verified ${match.experienceLevel} Bangladeshi ${match.role} (${match.age} yrs, ${match.religion}, Arabic: ${match.arabicLevel || 'YES'}) for ${mc.name} (${mc.ar}). View full CV, intro video and download PDF.`;
               canonical = `https://safetracktravels.com/?view=cvs&country=${match.country}&cv=${encodeURIComponent(match.code)}`;
               if (match.photoUrl && match.photoUrl.startsWith('https://acc.tastabit.com/uploads/')) {
                 ogImage = `https://safetracktravels.com/api/live/media?url=${encodeURIComponent(match.photoUrl)}`;
@@ -1696,7 +1696,7 @@ export class ErrorOverlay {}
               description = `تصفح ${countForCountry} سيرة ذاتية موثقة لعاملات منزلية من بنغلاديش لـ ${cMeta.ar} مع الفحص الطبي (جامكا)، صور الجواز، ومقاطع الفيديو التعريفية.`;
             } else {
               title = `Available CVs for ${cMeta.name} (${cMeta.ar}) — ${countForCountry} Verified Profiles | Safe Track Travels`;
-              description = `Browse ${countForCountry} live verified Bangladeshi housemaid & domestic worker CVs for ${cMeta.name} (${cMeta.ar}). GAMCA-cleared profiles with passport photos, intro videos & instant PDF download.`;
+              description = `Browse ${countForCountry} live verified Bangladeshi housemaid and domestic worker CVs for ${cMeta.name} (${cMeta.ar}). GAMCA-cleared profiles with passport photos, intro videos and instant PDF download.`;
             }
           }
         } catch {
@@ -1706,18 +1706,18 @@ export class ErrorOverlay {}
             description = `تصفح السير الذاتية الموثقة لعاملات منزلية من بنغلاديش لـ ${cMeta.ar} مع صور الجواز ومقاطع الفيديو التعريفية.`;
           } else {
             title = `Available CVs for ${cMeta.name} (${cMeta.ar}) | Safe Track Travels`;
-            description = `Browse live verified Bangladeshi housemaid & domestic worker CVs for ${cMeta.name} (${cMeta.ar}). GAMCA-cleared profiles with intro videos & PDF download.`;
+            description = `Browse live verified Bangladeshi housemaid and domestic worker CVs for ${cMeta.name} (${cMeta.ar}). GAMCA-cleared profiles with intro videos and PDF download.`;
           }
         }
       } else if (rawView === 'services') {
-        title = 'Services & 5-Step Recruitment Process | Safe Track Travels';
+        title = 'Services and 5-Step Recruitment Process | Safe Track Travels';
         description =
-          'Licensed domestic staffing services from Bangladesh (RL-0819): housemaids, nannies, cooks, elderly caregivers, GAMCA medical, BMET approval & deployment for Kuwait, Qatar, Saudi Arabia & Jordan.';
+          'Licensed domestic staffing services from Bangladesh (RL-0819): housemaids, nannies, cooks, elderly caregivers, GAMCA medical, BMET approval and deployment for Kuwait, Qatar, Saudi Arabia and Jordan.';
         canonical = 'https://safetracktravels.com/?view=services';
       } else if (rawView === 'about') {
-        title = 'About Safe Track Travels & GCC Offices (RL-0819) | Dhaka HQ';
+        title = 'About Safe Track Travels and GCC Offices (RL-0819) | Dhaka HQ';
         description =
-          'Learn about Safe Track Travels (Al Hasib Overseas · RL-0819 Associate Desk), our Dhaka headquarters at 32 Nayapaltan, screening standards & partner desks across Kuwait, Qatar, Saudi Arabia & Jordan.';
+          'Learn about Safe Track Travels (Al Hasib Overseas · RL-0819 Associate Desk), our Dhaka headquarters at 32 Nayapaltan, screening standards and partner desks across Kuwait, Qatar, Saudi Arabia and Jordan.';
         canonical = 'https://safetracktravels.com/?view=about';
       } else if (rawView === 'track') {
         canonical = rawCode
@@ -1734,19 +1734,19 @@ export class ErrorOverlay {}
             if (hit?.deployment) {
               const stLabel = STAGE_LABELS[hit.deployment.currentStage] || hit.deployment.currentStage;
               title = `Track ${hit.deployment.trackingCode} — ${stLabel} | Safe Track Travels`;
-              description = `Live visa & deployment status for reference ${hit.deployment.trackingCode}: ${stLabel}. ${hit.deployment.noteEn || ''}`.trim();
+              description = `Live visa and deployment status for reference ${hit.deployment.trackingCode}: ${stLabel}. ${hit.deployment.noteEn || ''}`.trim();
             }
           } catch {
             // Fall through to generic tracker meta
           }
         }
         if (!title) {
-          title = 'Track Visa & Deployment Status | Safe Track Travels';
+          title = 'Track Visa and Deployment Status | Safe Track Travels';
           description =
             'Check live visa processing, medical clearance, BMET approval, and flight ticket status using your Safe Track Travels tracking code (e.g. TB-77).';
         }
       } else if (rawView === 'contact') {
-        title = 'Contact & FAQ — Safe Track Travels (RL-0819) | Dhaka HQ';
+        title = 'Contact and FAQ — Safe Track Travels (RL-0819) | Dhaka HQ';
         description =
           'Contact Safe Track Travels for domestic worker hiring, B2B agency partnerships, or candidate applications. Call/WhatsApp +8801819467954 or email info@safetracktravels.com.';
         canonical = 'https://safetracktravels.com/?view=contact';
@@ -1757,7 +1757,7 @@ export class ErrorOverlay {}
           description = `مكتب سيف تراك ترافلز لاستقدام العاملات المنزلية ومربيات الأطفال والطباخات من بنغلاديش إلى ${countryInfo.ar}. سير ذاتية موثقة وفيديو تعريفي وتتبع مباشر للتأشيرة.`;
         } else {
           title = `Safe Track Travels | ${countryInfo.name} (${countryInfo.ar}) Domestic Staffing Desk`;
-          description = `Verified Bangladeshi housemaids, nannies, cooks & caregivers for ${countryInfo.name} (${countryInfo.ar}). Live CVs, intro videos, GAMCA medical & visa tracking. سيف تراك ترافلز.`;
+          description = `Verified Bangladeshi housemaids, nannies, cooks and caregivers for ${countryInfo.name} (${countryInfo.ar}). Live CVs, intro videos, GAMCA medical and visa tracking. سيف تراك ترافلز.`;
         }
       }
 
