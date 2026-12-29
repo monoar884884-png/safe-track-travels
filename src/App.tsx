@@ -296,49 +296,60 @@ export default function App() {
   useEffect(() => {
     window.localStorage.setItem('st_country', country);
     const desk = COUNTRIES[country];
-    document.title = isAr
-      ? `سيف تراك ترافلز | ${
-          pageView === 'cvs'
-            ? 'السير الذاتية المتاحة — '
-            : pageView === 'track'
-              ? 'تتبع التأشيرة والسفر — '
-              : pageView === 'services'
-                ? 'الخدمات والإجراءات — '
-                : pageView === 'about'
-                  ? 'عن الشركة والمكاتب — '
-                  : pageView === 'contact'
-                    ? 'اتصل بنا — '
-                    : ''
-        }${desk.nameAr}`
-      : isBn
-        ? `সেফ ট্র্যাক ট্রাভেলস | ${
+    const hasExplicitCountryParam =
+      typeof window !== 'undefined' &&
+      new URLSearchParams(window.location.search).has('country');
+    if (pageView === 'home' && !hasExplicitCountryParam) {
+      document.title = isAr
+        ? 'سيف تراك ترافلز | استقدام العاملات المنزلية للكويت وقطر والخليج'
+        : isBn
+          ? 'সেফ ট্র্যাক ট্রাভেলস | কুয়েত, কাতার ও জিসিসি হাউসমেড রিক্রুটমেন্ট'
+          : 'Safe Track Travels | Kuwait, Qatar & GCC Housemaid Recruitment';
+    } else {
+      document.title = isAr
+        ? `سيف تراك ترافلز | ${
             pageView === 'cvs'
-              ? 'উপলব্ধ সিভি — '
+              ? 'السير الذاتية المتاحة — '
               : pageView === 'track'
-                ? 'ভিসা ও ডিপ্লয়মেন্ট ট্র্যাকার — '
+                ? 'تتبع التأشيرة والسفر — '
                 : pageView === 'services'
-                  ? 'সার্ভিস ও প্রসেস — '
+                  ? 'الخدمات والإجراءات — '
                   : pageView === 'about'
-                    ? 'আমাদের সম্পর্কে — '
+                    ? 'عن الشركة والمكاتب — '
                     : pageView === 'contact'
-                      ? 'যোগাযোগ ও প্রশ্নোত্তর — '
+                      ? 'اتصل بنا — '
                       : ''
-          }${COUNTRY_BN[country].name}`
-        : `Safe Track Travels | ${
-            pageView === 'cvs'
-              ? 'Available CVs — '
-              : pageView === 'track'
-                ? 'Visa & Deployment Tracker — '
-                : pageView === 'services'
-                  ? 'Services & Process — '
-                  : pageView === 'about'
-                    ? 'About & Offices — '
-                    : pageView === 'contact'
-                      ? 'Contact & FAQ — '
-                      : pageView === 'admin'
-                        ? 'Staff Admin — '
+          }${desk.nameAr}`
+        : isBn
+          ? `সেফ ট্র্যাক ট্রাভেলস | ${
+              pageView === 'cvs'
+                ? 'উপলব্ধ সিভি — '
+                : pageView === 'track'
+                  ? 'ভিসা ও ডিপ্লয়মেন্ট ট্র্যাকার — '
+                  : pageView === 'services'
+                    ? 'সার্ভিস ও প্রসেস — '
+                    : pageView === 'about'
+                      ? 'আমাদের সম্পর্কে — '
+                      : pageView === 'contact'
+                        ? 'যোগাযোগ ও প্রশ্নোত্তর — '
                         : ''
-          }${desk.name} Desk`;
+            }${COUNTRY_BN[country].name}`
+          : `Safe Track Travels | ${
+              pageView === 'cvs'
+                ? 'Available CVs — '
+                : pageView === 'track'
+                  ? 'Visa & Deployment Tracker — '
+                  : pageView === 'services'
+                    ? 'Services & Process — '
+                    : pageView === 'about'
+                      ? 'About & Offices — '
+                      : pageView === 'contact'
+                        ? 'Contact & FAQ — '
+                        : pageView === 'admin'
+                          ? 'Staff Admin — '
+                          : ''
+            }${desk.name} Desk`;
+    }
 
     const matchIdx = TESTIMONIALS.findIndex((item) => item.country === country);
     if (matchIdx >= 0) setTestimonialIdx(matchIdx);
