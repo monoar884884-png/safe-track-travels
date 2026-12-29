@@ -145,7 +145,7 @@ export const RESUME_LABELS: Record<
     fullBodyPhoto: 'Full Body Photo',
     skillsHeading: 'SKILLS & CAPABILITIES',
     extraSkillsHeading: 'Verified Specialties',
-    footerTagline: 'Safe Track Travels — Govt. Approved RL: 2875 Associate Desk',
+    footerTagline: 'Safe Track Travels — Govt. Approved RL-0819 Associate Desk',
     footerSub: '32, Nayapaltan, Dhaka-1000, Bangladesh',
     capLabels: {
       infants_care: { primary: 'Infant Care', secondary: 'رعاية الرضع' },
@@ -195,7 +195,7 @@ export const RESUME_LABELS: Record<
     fullBodyPhoto: 'صورة كاملة',
     skillsHeading: 'المهارات والقدرات',
     extraSkillsHeading: 'تخصصات موثقة إضافية',
-    footerTagline: 'سيف تراك ترافلز — مكتب معتمد RL: 2875',
+    footerTagline: 'سيف تراك ترافلز — مكتب معتمد RL-0819',
     footerSub: '32 نايابالتان، دكا-1000، بنغلاديش',
     capLabels: {
       infants_care: { primary: 'رعاية الرضع', secondary: 'Infant Care' },
@@ -245,7 +245,7 @@ export const RESUME_LABELS: Record<
     fullBodyPhoto: 'পূর্ণাঙ্গ ছবি',
     skillsHeading: 'দক্ষতা ও সক্ষমতা',
     extraSkillsHeading: 'যাচাইকৃত বিশেষ দক্ষতা',
-    footerTagline: 'সেফ ট্র্যাক ট্রাভেলস — সরকার অনুমোদিত RL: 2875 অ্যাসোসিয়েট ডেস্ক',
+    footerTagline: 'সেফ ট্র্যাক ট্রাভেলস — সরকার অনুমোদিত RL-0819 অ্যাসোসিয়েট ডেস্ক',
     footerSub: '৩২, নয়াপল্টন, ঢাকা-১০০০, বাংলাদেশ',
     capLabels: {
       infants_care: { primary: 'শিশু পরিচর্যা', secondary: 'Infant Care' },

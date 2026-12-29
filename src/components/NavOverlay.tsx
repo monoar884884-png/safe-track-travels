@@ -182,7 +182,7 @@ export function NavOverlay({
       </div>
 
       <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 border-t border-white/12 pt-4 text-xs text-white/60">
-        <span>PV Overseas Pvt Ltd (RL: 2875) · Bangladesh HQ · Qatar · Saudi Arabia · Kuwait · Jordan</span>
+        <span>Al Hasib Overseas (RL-0819) · Bangladesh HQ · Qatar · Saudi Arabia · Kuwait · Jordan</span>
         <button
           type="button"
           onClick={() => {

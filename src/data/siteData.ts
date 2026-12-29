@@ -167,8 +167,8 @@ export interface DirectoryColumn {
 export const HQ_OFFICE: HQOfficeProfile = {
   name: 'Safe Track Travels — Dhaka HQ',
   nameAr: 'سيف تراك ترافلز — المقر الرئيسي دكا',
-  subtitle: 'PV Overseas Pvt Ltd · Govt. Approved RL: 2875 Associate Desk',
-  subtitleAr: 'مكتب شريك معتمد — ترخيص حكومي RL: 2875',
+  subtitle: 'Al Hasib Overseas · Govt. Approved RL-0819 Associate Desk',
+  subtitleAr: 'مكتب شريك معتمد — ترخيص حكومي RL-0819',
   address: '32, Nayapaltan, Dhaka-1000, Bangladesh',
   addressAr: '32 نايابالتان، دكا-1000، بنغلاديش',
   hours: 'Sat – Thu · 10:00 AM – 6:00 PM (BST)',

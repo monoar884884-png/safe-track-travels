@@ -89,7 +89,7 @@ const LABELS: Record<
     },
     scanLabel: 'Scan to message our Dhaka desk',
     footerNote:
-      'This receipt confirms your inquiry was formatted and logged by Safe Track Travels (PV Overseas Pvt Ltd · Govt. Approved RL: 2875 Associate Desk). No payment is requested online.',
+      'This receipt confirms your inquiry was formatted and logged by Safe Track Travels (Al Hasib Overseas · Govt. Approved RL-0819 Associate Desk). No payment is requested online.',
     typeNames: {
       employer: 'Employer Consultation',
       b2b: 'B2B Agency Partnership',
@@ -133,7 +133,7 @@ const LABELS: Record<
     },
     scanLabel: 'امسح الرمز لمراسلة مكتب دكا',
     footerNote:
-      'يؤكد هذا الإيصال تسجيل طلبكم لدى سيف تراك ترافلز (PV Overseas Pvt Ltd · ترخيص حكومي معتمد RL: 2875). لا يتم طلب أي دفعات إلكترونية.',
+      'يؤكد هذا الإيصال تسجيل طلبكم لدى سيف تراك ترافلز (Al Hasib Overseas · ترخيص حكومي معتمد RL-0819). لا يتم طلب أي دفعات إلكترونية.',
     typeNames: {
       employer: 'استشارة صاحب عمل',
       b2b: 'شراكة وكالات B2B',
@@ -177,7 +177,7 @@ const LABELS: Record<
     },
     scanLabel: 'ঢাকা ডেস্কে মেসেজ করতে স্ক্যান করুন',
     footerNote:
-      'এই রসিদটি নিশ্চিত করে যে আপনার অনুরোধটি Safe Track Travels (PV Overseas Pvt Ltd · Govt. Approved RL: 2875 Associate Desk)-এ নথিভুক্ত হয়েছে। অনলাইনে কোনো অগ্রিম পেমেন্ট চাওয়া হয় না।',
+      'এই রসিদটি নিশ্চিত করে যে আপনার অনুরোধটি Safe Track Travels (Al Hasib Overseas · Govt. Approved RL-0819 Associate Desk)-এ নথিভুক্ত হয়েছে। অনলাইনে কোনো অগ্রিম পেমেন্ট চাওয়া হয় না।',
     typeNames: {
       employer: 'নিয়োগকর্তা কনসালটেশন',
       b2b: 'বিটুবি এজেন্সি পার্টনারশিপ',

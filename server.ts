@@ -1712,12 +1712,12 @@ export class ErrorOverlay {}
       } else if (rawView === 'services') {
         title = 'Services & 5-Step Recruitment Process | Safe Track Travels';
         description =
-          'Licensed domestic staffing services from Bangladesh (RL: 2875): housemaids, nannies, cooks, elderly caregivers, GAMCA medical, BMET approval & deployment for Kuwait, Qatar, Saudi Arabia & Jordan.';
+          'Licensed domestic staffing services from Bangladesh (RL-0819): housemaids, nannies, cooks, elderly caregivers, GAMCA medical, BMET approval & deployment for Kuwait, Qatar, Saudi Arabia & Jordan.';
         canonical = 'https://safetracktravels.com/?view=services';
       } else if (rawView === 'about') {
-        title = 'About Safe Track Travels & GCC Offices (RL: 2875) | Dhaka HQ';
+        title = 'About Safe Track Travels & GCC Offices (RL-0819) | Dhaka HQ';
         description =
-          'Learn about Safe Track Travels (PV Overseas Pvt Ltd · RL: 2875 Associate Desk), our Dhaka headquarters at 32 Nayapaltan, screening standards & partner desks across Kuwait, Qatar, Saudi Arabia & Jordan.';
+          'Learn about Safe Track Travels (Al Hasib Overseas · RL-0819 Associate Desk), our Dhaka headquarters at 32 Nayapaltan, screening standards & partner desks across Kuwait, Qatar, Saudi Arabia & Jordan.';
         canonical = 'https://safetracktravels.com/?view=about';
       } else if (rawView === 'track') {
         canonical = rawCode
@@ -1746,7 +1746,7 @@ export class ErrorOverlay {}
             'Check live visa processing, medical clearance, BMET approval, and flight ticket status using your Safe Track Travels tracking code (e.g. TB-77).';
         }
       } else if (rawView === 'contact') {
-        title = 'Contact & FAQ — Safe Track Travels (RL: 2875) | Dhaka HQ';
+        title = 'Contact & FAQ — Safe Track Travels (RL-0819) | Dhaka HQ';
         description =
           'Contact Safe Track Travels for domestic worker hiring, B2B agency partnerships, or candidate applications. Call/WhatsApp +8801819467954 or email info@safetracktravels.com.';
         canonical = 'https://safetracktravels.com/?view=contact';

@@ -934,7 +934,7 @@ export default function App() {
                         {t.portalCardTitle}
                       </h2>
                       <p className="mt-0.5 text-xs font-medium text-muted tabular-nums">
-                        PV Overseas Pvt Ltd · RL: 2875
+                        Al Hasib Overseas · RL-0819
                       </p>
                     </div>
                     <p className="mt-4 text-sm leading-relaxed text-muted">
@@ -1260,7 +1260,7 @@ export default function App() {
             <section className="royal-banner py-16 text-white sm:py-20">
               <div className="relative z-10 mx-auto flex max-w-5xl flex-col items-center px-5 text-center sm:px-8">
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-champagne-300">
-                  PV Overseas Pvt Ltd · RL: 2875
+                  Al Hasib Overseas · RL-0819
                 </p>
                 <h2 className="mt-3 text-3xl font-semibold text-white sm:text-4xl">
                   {isAr
@@ -1301,7 +1301,7 @@ export default function App() {
             <section className="royal-banner py-16 text-white sm:py-20">
               <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8">
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-champagne-300">
-                  {t.brandName} · RL: 2875
+                  {t.brandName} · RL-0819
                 </p>
                 <h1 className="mt-3 text-4xl font-semibold text-white sm:text-5xl">
                   {t.servicesTitle}
@@ -1481,7 +1481,7 @@ export default function App() {
             <section className="royal-banner py-16 text-white sm:py-20">
               <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8">
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-champagne-300">
-                  PV Overseas Pvt Ltd · RL: 2875
+                  Al Hasib Overseas · RL-0819
                 </p>
                 <h1 className="mt-3 text-4xl font-semibold text-white sm:text-5xl">
                   {t.aboutTitle}
@@ -1799,7 +1799,7 @@ export default function App() {
                 variant="dark"
                 size="md"
                 plaque
-                subtitle="PV Overseas Pvt Ltd · Govt. Approved RL: 2875"
+                subtitle="Al Hasib Overseas · Govt. Approved RL-0819"
               />
             </div>
 

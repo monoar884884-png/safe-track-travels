@@ -145,7 +145,7 @@ export const UI_COPY: Record<LangCode, UiCopy> = {
     navPrimaryCta: 'Request a Worker',
     heroCtaPrimary: 'Browse Available CVs',
     heroCtaSecondary: 'Request a Worker',
-    trustLicense: 'Govt. Approved RL: 2875',
+    trustLicense: 'Govt. Approved RL-0819',
     trustGamca: 'GAMCA & BMET Cleared',
     trustCoverage: 'QA · SA · KW · JO',
     countryLabel: 'Destination Desk',
@@ -168,7 +168,7 @@ export const UI_COPY: Record<LangCode, UiCopy> = {
     aboutBody1:
       'Reliable placement begins with honest alignment. Before any profile enters our Qatar, Saudi Arabia, Kuwait, or Jordan catalog, our Dhaka team interviews each candidate face to face.',
     aboutBody2:
-      'Operating as an associate desk under PV Overseas Pvt Ltd (Govt. Approved RL: 2875), we coordinate medical screening, training certification, embassy documentation, and flight dispatch transparently.',
+      'Operating as an associate desk under Al Hasib Overseas (Govt. Approved RL-0819), we coordinate medical screening, training certification, embassy documentation, and flight dispatch transparently.',
     aboutBody3:
       'Every family and partner agency receives direct multilingual coordination in English, Arabic, and Bengali from shortlist through arrival.',
     aboutCardTitle: 'Verified Screening Desk',
@@ -281,7 +281,7 @@ export const UI_COPY: Record<LangCode, UiCopy> = {
     navPrimaryCta: 'اطلب عاملة',
     heroCtaPrimary: 'تصفح السير المتاحة',
     heroCtaSecondary: 'اطلب عاملة الآن',
-    trustLicense: 'معتمد حكومياً RL: 2875',
+    trustLicense: 'معتمد حكومياً RL-0819',
     trustGamca: 'جامكا وتصريح BMET',
     trustCoverage: 'قطر · السعودية · الكويت · الأردن',
     countryLabel: 'مكتب الدولة',
@@ -302,7 +302,7 @@ export const UI_COPY: Record<LangCode, UiCopy> = {
     aboutBody1:
       'يبدأ التوظيف الناجح بمطابقة دقيقة وصادقة. يجري فريقنا في دكا مقابلة شخصية مباشرة مع كل مرشحة قبل إدراج ملفها.',
     aboutBody2:
-      'نعمل كمكتب شريك معتمد تحت ترخيص PV Overseas Pvt Ltd (RL: 2875) لإدارة الفحوصات الطبية والتوثيق وتصريح السفر.',
+      'نعمل كمكتب شريك معتمد تحت ترخيص Al Hasib Overseas (RL-0819) لإدارة الفحوصات الطبية والتوثيق وتصريح السفر.',
     aboutBody3:
       'نوفر تواصلاً مباشراً بالعربية والإنجليزية والبنغالية منذ الاختيار وحتى الوصول.',
     aboutCardTitle: 'مكتب الفحص والاعتماد',
@@ -415,7 +415,7 @@ export const UI_COPY: Record<LangCode, UiCopy> = {
     navPrimaryCta: 'কর্মী রিকোয়েস্ট',
     heroCtaPrimary: 'উপলব্ধ সিভি দেখুন',
     heroCtaSecondary: 'কর্মী রিকোয়েস্ট করুন',
-    trustLicense: 'সরকার অনুমোদিত RL: 2875',
+    trustLicense: 'সরকার অনুমোদিত RL-0819',
     trustGamca: 'গ্যামকা ও বিএমইটি সম্পন্ন',
     trustCoverage: 'কাতার · সৌদি · কুয়েত · জর্ডান',
     countryLabel: 'গন্তব্য ডেস্ক',
@@ -438,7 +438,7 @@ export const UI_COPY: Record<LangCode, UiCopy> = {
     aboutBody1:
       'প্রত্যাশা ও বাস্তবতার মিল থাকলেই সঠিক নিয়োগ হয়। কাতার, সৌদি আরব, কুয়েত বা জর্ডানের তালিকায় তোলার আগে আমাদের ঢাকা টিম প্রতিটি প্রার্থীর মুখোমুখি সাক্ষাৎকার নেয়।',
     aboutBody2:
-      'পিভি ওভারসিজ প্রাঃ লিঃ (RL: 2875) এর অনুমোদিত অ্যাসোসিয়েট ডেস্ক হিসেবে আমরা মেডিকেল, প্রশিক্ষণ, দূতাবাস ডকুমেন্ট ও বিএমইটি ক্লিয়ারেন্স স্বচ্ছভাবে পরিচালনা করি।',
+      'আল হাসিব ওভারসিজ (RL-0819) এর অনুমোদিত অ্যাসোসিয়েট ডেস্ক হিসেবে আমরা মেডিকেল, প্রশিক্ষণ, দূতাবাস ডকুমেন্ট ও বিএমইটি ক্লিয়ারেন্স স্বচ্ছভাবে পরিচালনা করি।',
     aboutBody3:
       'ইংরেজি, আরবি ও বাংলা—তিন ভাষাতেই পরিবার ও পার্টনার এজেন্সির সাথে সরাসরি সমন্বয় করা হয়।',
     aboutCardTitle: 'যাচাইকৃত স্ক্রিনিং ডেস্ক',

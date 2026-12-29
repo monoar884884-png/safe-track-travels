@@ -754,7 +754,7 @@ export default function App() {
                         {t.portalCardTitle}
                       </h2>
                       <p className="mt-0.5 text-xs font-medium text-muted tabular-nums">
-                        PV Overseas Pvt Ltd · RL: 2875
+                        Al Hasib Overseas · RL-0819
                       </p>
                     </div>
                     <p className="mt-4 text-sm leading-relaxed text-muted">
@@ -1476,7 +1476,7 @@ export default function App() {
               variant="dark"
               size="md"
               plaque
-              subtitle="PV Overseas Pvt Ltd · Govt. Approved RL: 2875"
+              subtitle="Al Hasib Overseas · Govt. Approved RL-0819"
             />
 
             <nav
