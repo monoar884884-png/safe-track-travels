@@ -1692,11 +1692,25 @@ export class ErrorOverlay {}
             const countForCountry = published.filter((c) => c.country === cCode).length;
             canonical = `https://safetracktravels.com/?view=cvs&country=${cCode}${langParamSuffix}`;
             if (isArLang) {
-              title = `السير الذاتية المتاحة لـ ${cMeta.ar} — ${countForCountry} ملف موثق | سيف تراك ترافلز`;
-              description = `تصفح ${countForCountry} سيرة ذاتية موثقة لعاملات منزلية من بنغلاديش لـ ${cMeta.ar} مع الفحص الطبي (جامكا)، صور الجواز، ومقاطع الفيديو التعريفية.`;
+              title =
+                countForCountry > 0
+                  ? `السير الذاتية المتاحة لـ ${cMeta.ar} — ${countForCountry} ملف موثق | سيف تراك ترافلز`
+                  : `السير الذاتية المتاحة لـ ${cMeta.ar} — ملفات موثقة | سيف تراك ترافلز`;
+              description =
+                countForCountry > 0
+                  ? `تصفح ${countForCountry} سيرة ذاتية موثقة لعاملات منزلية من بنغلاديش لـ ${cMeta.ar} مع الفحص الطبي (جامكا)، صور الجواز، ومقاطع الفيديو التعريفية.`
+                  : `تصفح السير الذاتية الموثقة لعاملات منزلية من بنغلاديش لـ ${cMeta.ar} مع الفحص الطبي (جامكا)، صور الجواز، ومقاطع الفيديو التعريفية.`;
             } else {
-              title = `Available CVs for ${cMeta.name} (${cMeta.ar}) — ${countForCountry} Verified Profiles | Safe Track Travels`;
-              description = `Browse ${countForCountry} live verified Bangladeshi housemaid and domestic worker CVs for ${cMeta.name} (${cMeta.ar}). GAMCA-cleared profiles with passport photos, intro videos and instant PDF download.`;
+              const profileLabel =
+                countForCountry === 1 ? '1 Verified Profile' : `${countForCountry} Verified Profiles`;
+              title =
+                countForCountry > 0
+                  ? `Available CVs for ${cMeta.name} (${cMeta.ar}) — ${profileLabel} | Safe Track Travels`
+                  : `Available CVs for ${cMeta.name} (${cMeta.ar}) - Verified Profiles | Safe Track Travels`;
+              description =
+                countForCountry > 0
+                  ? `Browse ${countForCountry} live verified Bangladeshi housemaid and domestic worker CVs for ${cMeta.name} (${cMeta.ar}). GAMCA-cleared profiles with passport photos, intro videos and instant PDF download.`
+                  : `Browse live verified Bangladeshi housemaid and domestic worker CVs for ${cMeta.name} (${cMeta.ar}). GAMCA-cleared profiles with passport photos, intro videos and instant PDF download.`;
             }
           }
         } catch {
